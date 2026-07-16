@@ -20,9 +20,13 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - It shows today's trainees progress summaries
 ### Schedule
 - It shows monthly calendar
+- A day consist of 24 slots, each slot represent an hour
+- An occupied slot will have different color
 - The Schedule page will show schedules only for the logged-in trainer
 - Each schedule item shows which trainee will conduct the training and its menu
 - The schedule item will go to the pop up menu details when clicked, same pop up as the plan item
+- The availability and the schedule managed in the same page
+- A trainer slot that is already booked by a trainee can't be booked by the other trainee and can't be set to unavailable by the trainer
 ### Trainee Management
 - It shows trainess and its progresses
 - The trainee progress will be shown in separate page and it is the same progress page as shown to the trainee, except it doesn't have any button
@@ -33,16 +37,19 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - It shows progress summaries
 ### Plan
 - The Plan page will shows overall training menu and its details
+- It shows which trainer handle the trainee if already had one
+- It shows book trainer button if haven't had one, or change trainer button if already had
 - It shows whether the training is already done or not
 - If already done, shows when
 - The plan item will go to the pop up menu details when clicked
+- The plan item has button to book a trainer slot
 ### Schedule
-- It shows monthly calendar
+- It shows monthly calendar as the trainer page does
 - The Schedule page will show schedules related to the logged-in trainee and its training menu
-- It shows which trainer handle the trainee if already had one
-- It shows book trainer button if haven't had one, or change trainer button if had
-- It shows training purpose
 - It shows target monthly sessions and its current progresses
+- The calendar can be used to see trainer available slot and when it's clicked, the trainee will choose what menu from the plan to do at that slot
+- The calendar only shows booked slot for the logged-in trainee, a booked slot for the others will shows as unavailable slot
+- The calendar will show the same pop-up as the plan item page does if the booked slot clicked
 ### Progress
 - It shows current progress
 - A check-in button to start exercise and require trainee to input his/her height and weight
@@ -61,7 +68,7 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - A page containing name and phone number
 ### Trainer Schedule
 - A trainee can only be handled by a trainer at a time, but a trainer can handle multiple trainees
-- A trainer must set availability time, if not set, the default available time for that day is a whole day
+- A trainer must set availability time by clicking the slots
 
 
 ## Trainee Goal

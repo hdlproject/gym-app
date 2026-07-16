@@ -1,0 +1,65 @@
+import type { V2Action } from "./validation";
+import type { V2State } from "./domain";
+import { v2Seed } from "./seed.ts";
+
+declare global {
+  var __formV2State: V2State | undefined;
+}
+
+const state = globalThis.__formV2State ?? structuredClone(v2Seed);
+if (process.env.NODE_ENV !== "production") globalThis.__formV2State = state;
+
+export const v2Repository = {
+  dashboard(role: "manager" | "trainer" | "trainee") {
+    if (role === "manager") return { role, registrations: state.registrations, allocationRequests: state.allocationRequests, trainers: state.trainers, summary: { pendingTrainers: state.registrations.filter((item) => item.role === "trainer" && item.status === "pending").length, pendingTrainees: state.registrations.filter((item) => item.role === "trainee" && item.status === "pending").length, unallocatedTrainees: state.trainees.filter((item) => !item.trainerId).length, newAllocations: state.allocationRequests.filter((item) => item.kind === "new" && item.status === "pending").length, changeRequests: state.allocationRequests.filter((item) => item.kind === "change" && item.status === "pending").length } };
+    if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability };
+    const trainee = state.trainees.find((item) => item.id === "member_demo")!;
+    return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
+  },
+
+  act(input: V2Action) {
+    if (input.action === "reviewRegistration") {
+      const registration = state.registrations.find((item) => item.id === input.id);
+      if (!registration) throw new Error("Registration not found");
+      registration.status = input.decision;
+    }
+    if (input.action === "reviewAllocation") {
+      const request = state.allocationRequests.find((item) => item.id === input.id);
+      if (!request) throw new Error("Allocation request not found");
+      if (input.decision === "approved" && !input.trainerId) throw new Error("Trainer is required for approval");
+      request.status = input.decision;
+      request.allocatedTrainerId = input.decision === "approved" ? input.trainerId : null;
+      if (input.decision === "approved") {
+        const trainee = state.trainees.find((item) => item.id === request.traineeId);
+        const trainer = state.trainers.find((item) => item.id === input.trainerId);
+        if (trainee && trainer) { trainee.trainerId = trainer.id; trainee.trainerName = trainer.name; }
+      }
+    }
+    if (input.action === "saveAvailability") {
+      for(const day of input.days){
+        const bookedHours = state.sessions.filter((item)=>item.trainerId==="trainer_maya"&&item.startsAt.slice(0,10)===day.date).map((item)=>Number(item.startsAt.slice(11,13)));
+        if (bookedHours.some((hour)=>!day.availableHours.includes(hour))) throw new Error(`Booked hours on ${day.date} cannot be made unavailable`);
+      }
+      for(const day of input.days){
+        const existing=state.availability.find((item)=>item.date===day.date);
+        if(existing) existing.availableHours=[...day.availableHours].sort((a,b)=>a-b);
+        else state.availability.push({date:day.date,availableHours:[...day.availableHours].sort((a,b)=>a-b)});
+      }
+    }
+    if (input.action === "bookTrainerSlot") {
+      const available=state.availability.find((item)=>item.date===input.date)?.availableHours??[];
+      const occupied=state.sessions.some((item)=>item.trainerId===input.trainerId&&item.startsAt.slice(0,10)===input.date&&Number(item.startsAt.slice(11,13))===input.hour);
+      if(!available.includes(input.hour)||occupied) throw new Error("Trainer slot is not available");
+      const trainee=state.trainees.find((item)=>item.id==="member_demo")!;
+      const offset="+07:00";
+      state.sessions.push({id:crypto.randomUUID(),traineeId:trainee.id,traineeName:trainee.name,trainerId:input.trainerId,startsAt:`${input.date}T${String(input.hour).padStart(2,"0")}:00:00${offset}`,durationMinutes:50,menuTitle:input.menuTitle,focus:"Personalized coached session",status:"scheduled"});
+    }
+    if (input.action === "requestTrainer") {
+      const trainee = state.trainees.find((item) => item.id === "member_demo")!;
+      state.allocationRequests.push({ id: crypto.randomUUID(), traineeId: trainee.id, traineeName: trainee.name, kind: input.kind, currentTrainerName: trainee.trainerName, requestedAt: new Date().toISOString(), reason: input.reason, status: "pending", allocatedTrainerId: null });
+    }
+    if (input.action === "checkIn") state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString() };
+    if (input.action === "checkOut") state.activeCheckIn = null;
+    return structuredClone(state);
+  },
+};
