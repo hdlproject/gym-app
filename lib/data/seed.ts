@@ -9,12 +9,17 @@ export const dashboardSeed: DashboardData = {
     weightKg: 74.8,
     heightCm: 175,
     experience: "Beginner",
-    goal: "Build strength",
+    goals: ["Build strength"],
   },
   completedSessions: 2,
   weeklyTarget: 3,
   programWeek: 3,
   programLength: 12,
+  weeklyPlan: [
+    { title: "Upper Body Strength", focus: "Chest, back & shoulders", durationMinutes: 42 },
+    { title: "Lower Body Strength", focus: "Squat, hinge & core", durationMinutes: 45 },
+    { title: "Full Body Foundation", focus: "Strength & technique", durationMinutes: 48 },
+  ],
   workout: {
     id: "workout_foundation",
     title: "Full Body Foundation",

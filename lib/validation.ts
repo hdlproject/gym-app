@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GOAL_VALUES } from "./domain";
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -7,7 +8,10 @@ export const profileSchema = z.object({
   weightKg: z.number().min(25).max(350),
   heightCm: z.number().min(100).max(250),
   experience: z.enum(["Beginner", "Intermediate", "Advanced"]),
-  goal: z.enum(["Build strength", "Build muscle", "Improve fitness"]),
+  goals: z.array(z.enum(GOAL_VALUES)).min(1).max(3).refine(
+    (goals) => new Set(goals).size === goals.length,
+    "Purposes must be unique",
+  ),
 });
 
 export const membershipSchema = z.object({

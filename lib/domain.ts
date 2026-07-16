@@ -1,4 +1,20 @@
-export type Goal = "Build strength" | "Build muscle" | "Improve fitness";
+export const GOAL_VALUES = [
+  "Build strength",
+  "Build muscle",
+  "Lose weight",
+  "Improve fitness",
+  "Running & endurance",
+  "Football performance",
+  "Swimming performance",
+  "Boxing",
+  "Muay Thai",
+  "Badminton",
+  "Tennis",
+  "Padel",
+  "Mobility & recovery",
+] as const;
+
+export type Goal = (typeof GOAL_VALUES)[number];
 export type MembershipPlan = "Unlimited" | "Pay per visit" | "Unlimited + Coach";
 export type BillingCycle = "monthly" | "yearly";
 
@@ -10,7 +26,7 @@ export interface MemberProfile {
   weightKg: number;
   heightCm: number;
   experience: "Beginner" | "Intermediate" | "Advanced";
-  goal: Goal;
+  goals: Goal[];
 }
 
 export interface Exercise {
@@ -35,6 +51,12 @@ export interface Workout {
   exercises: Exercise[];
 }
 
+export interface TrainingSession {
+  title: string;
+  focus: string;
+  durationMinutes: number;
+}
+
 export interface DashboardData {
   member: MemberProfile;
   workout: Workout;
@@ -42,6 +64,7 @@ export interface DashboardData {
   weeklyTarget: number;
   programWeek: number;
   programLength: number;
+  weeklyPlan: TrainingSession[];
 }
 
 export interface TrainerBooking {

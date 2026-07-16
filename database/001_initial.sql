@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS members (
   weight_kg NUMERIC(5,2) NOT NULL,
   height_cm NUMERIC(5,2) NOT NULL,
   experience TEXT NOT NULL CHECK (experience IN ('Beginner', 'Intermediate', 'Advanced')),
-  goal TEXT NOT NULL CHECK (goal IN ('Build strength', 'Build muscle', 'Improve fitness')),
+  goal TEXT NOT NULL CHECK (goal IN ('Build strength', 'Build muscle', 'Lose weight', 'Improve fitness', 'Running & endurance', 'Football performance', 'Swimming performance', 'Boxing', 'Muay Thai', 'Badminton', 'Tennis', 'Padel', 'Mobility & recovery')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

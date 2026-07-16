@@ -85,6 +85,8 @@ the Redis-shaped cache contract currently uses its in-memory implementation.
 - First-run member details, body condition, experience, and training goal
 - Monthly/yearly subscriptions, pay-per-visit, and trainer-inclusive plans
 - Personalized program, per-visit workouts, weekly schedule, and progress
+- Select 1–3 of thirteen personalized purposes spanning strength, body
+  composition, running, football, swimming, combat, racket sports, and recovery
 - Personal trainer booking and rescheduling
 - Guided exercises with descriptions, sets, reps, rest, equipment, and consistent
   primary/secondary muscle illustrations

@@ -15,12 +15,16 @@ The exercises focus on weightlifting and cardio.
 ### Training Schedule & Menu
 - Schedule personal trainer
 - Get training menu personalized by the user condition and purpose
-  - Body building
-  - Boxing, muay thai, any combat training
-  - Swimming
-  - Football
-  - Badminton, tennis, paddle
-  - etc.
+  - User must select at least 1 and at most 3 purposes; the first selection is
+    treated as the primary purpose and the others are blended into the plan
+  - General purposes: build strength, build muscle, lose weight, improve fitness,
+    running/endurance, and mobility/recovery
+  - Team sports: football performance
+  - Aquatics: swimming performance
+  - Combat sports: boxing and Muay Thai
+  - Racket sports: badminton, tennis, and padel
+  - The selected purpose must change the weekly frequency, session focus, workout
+    names, and supporting strength/cardio menu—not only the displayed goal label
 - Each exercise in the traning menu is provided per visit
   - Containing exercise name and description
   - Containing how many sets and repetitions are necessary
