@@ -7,13 +7,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "infra:up": "docker compose --env-file .env.local up -d --wait",
+    "infra:down": "docker compose --env-file .env.local down",
+    "infra:logs": "docker compose --env-file .env.local logs -f postgres",
+    "infra:reset": "docker compose --env-file .env.local down -v",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/**/*.test.ts"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0",
     "next": "^16.2.10",
+    "postgres": "^3.4.9",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "zod": "^4.4.3"

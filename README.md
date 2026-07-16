@@ -8,7 +8,7 @@ A full-stack TypeScript implementation of the v1 product in
 - **Framework policy:** Use the newest stable framework releases from the
   official `latest` channel; do not use beta, release-candidate, or canary builds.
 - **Package policy:** Use the newest stable mutually compatible releases. Current
-  runtime baseline: Next.js 16.2, React 19.2, Zod 4.4, and Neon Serverless 1.1.
+  runtime baseline: Next.js 16.2, React 19.2, Zod 4.4, and Postgres.js 3.4.
   ESLint 9.39 and TypeScript 6.0 are the newest releases supported by the stable
   Next.js lint plugin chain; their next majors are not yet mutually compatible.
 - **Framework:** Next.js App Router. It keeps the React frontend and TypeScript
@@ -25,13 +25,43 @@ A full-stack TypeScript implementation of the v1 product in
 
 ## Run locally
 
+Prerequisites: Node.js 20.9 or newer, npm, and Docker Desktop with Docker Compose.
+
+1. Install dependencies and create the local environment file:
+
 ```bash
 npm install
-cp .env.example .env.local # optional: add a Neon DATABASE_URL
+cp .env.example .env.local
+```
+
+2. Start PostgreSQL and wait for it to become healthy:
+
+```bash
+npm run infra:up
+```
+
+3. Start the application:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). PostgreSQL is available on
+`localhost:5432` using the credentials in `.env.local`.
+
+`infra:up` starts PostgreSQL, waits until it is healthy, and initializes the
+schema from [`database/001_initial.sql`](database/001_initial.sql). Compose and
+Next.js share the settings in `.env.local`. Data is kept in a named Docker volume
+between restarts.
+
+```bash
+npm run infra:logs   # follow PostgreSQL logs
+npm run infra:down   # stop infrastructure and keep its data
+npm run infra:reset  # stop infrastructure and delete local database data
+```
+
+Stop the Next.js development server with `Ctrl+C`, then run `npm run infra:down`
+when the local database is no longer needed.
 
 ## Verify
 
@@ -43,10 +73,12 @@ npm run build
 
 ## Database
 
-Create a free Neon project, put its connection string in `.env.local`, then run
+Docker Compose provides PostgreSQL 18.4 for local development. For production,
+create a free Neon project, replace `DATABASE_URL` in `.env.local`, then run
 [`database/001_initial.sql`](database/001_initial.sql) in Neon&apos;s SQL editor.
 Without a database connection the complete UI remains usable with seeded demo
-data; writes are cached for the process lifetime.
+data; writes are cached for the process lifetime. Redis is not required in v1:
+the Redis-shaped cache contract currently uses its in-memory implementation.
 
 ## Included v1 flows
 
