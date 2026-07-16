@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOAL_VALUES } from "./domain";
+import { GOAL_VALUES } from "./domain.ts";
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -14,10 +14,15 @@ export const profileSchema = z.object({
   ),
 });
 
-export const membershipSchema = z.object({
-  plan: z.enum(["Unlimited", "Pay per visit", "Unlimited + Coach"]),
-  billing: z.enum(["monthly", "yearly"]),
-});
+export const membershipSchema = z.union([
+  z.object({
+    plan: z.enum(["Unlimited", "Unlimited + Coach"]),
+    billing: z.enum(["monthly", "yearly"]),
+  }).strict(),
+  z.object({
+    plan: z.literal("Pay per visit"),
+  }).strict(),
+]);
 
 export const bookingSchema = z.object({
   date: z.string().date(),

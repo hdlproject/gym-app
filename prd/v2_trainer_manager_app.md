@@ -34,7 +34,8 @@ While the previous PRD version focuses on the trainee, this version propose the 
 ## Trainee Pages
 ### Home
 - The page is basically shows summaries
-- It shows progress summaries
+- It shows current progress and target sessions
+- It shows next training plan
 ### Plan
 - The Plan page will shows overall training menu and its details
 - It shows which trainer handle the trainee if already had one
@@ -53,7 +54,7 @@ While the previous PRD version focuses on the trainee, this version propose the 
 ### Progress
 - It shows current progress
 - A check-in button to start exercise and require trainee to input his/her height and weight
-- A check-out button to finish the exercise
+- Finishing the final exercise automatically checks the trainee out; no manual check-out action is required
 
 ## Manager Goal
 ### Registration
