@@ -12,13 +12,30 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./database:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - form_internal
+
+  migrate:
+    image: postgres:18.4-alpine
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-form}
+      PGUSER: ${POSTGRES_USER:-form}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-form_local}
+    volumes:
+      - ./database:/migrations:ro
+    command: ["sh", "/migrations/migrate.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     networks:
