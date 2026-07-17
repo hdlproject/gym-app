@@ -350,6 +350,11 @@ Some UI improvements are necessary to provide the input data for the AI
   validation error and remain editable.
 - Each trainee detail contains Plan management in its Plan tab for static or AI
   construction; AI menus are not centralized in separate navigation.
+- AI Plan management is read-only after generation. The trainer cannot edit
+  generated exercises. Saving publishes the generated draft as-is. Regenerating
+  clears the existing saved or draft AI plan for that trainee first, then creates
+  a replacement draft, so the saved AI plan remains empty until the new draft is
+  saved.
 - The trainer assigns Static or AI as the trainee's active plan source. AI can
   only be assigned after at least one AI menu is saved.
 - Trainee detail is separated into Overview, Plan, and Performance tabs within

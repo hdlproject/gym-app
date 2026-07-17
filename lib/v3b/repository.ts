@@ -78,7 +78,7 @@ export function createV3bRepository(provider:ExerciseGenerationProvider,state:V3
       }
       if(!content){source="fallback";content=fallback(context);errors=validateMenu(content,context);if(errors.length)throw new Error(errors.join("; "));}
       const menu:ExerciseMenu={...content,id:crypto.randomUUID(),traineeId:trainee.id,traineeName:trainee.name,requestedDurationMinutes:durationMinutes,selectedMenuTitle,status:"pending_review",createdAt:new Date().toISOString(),reviewedAt:null,reviewedBy:null,rejectionReason:null,metadata:{source,provider:source==="cloud"?provider.name:"deterministic",model:source==="cloud"?provider.model:"fallback-v1",promptVersion:"1.0",validatorVersion:"1.0",latencyMs:Date.now()-started,attempts:source==="cloud"?attempts:0,estimatedCostUsd:source==="fallback"?0:null}};
-      state.menus=state.menus.filter((item)=>item.traineeId!==trainee.id||item.status!=="pending_review"||item.metadata.source==="manual");state.menus.unshift(menu);return structuredClone(menu);
+      state.menus=state.menus.filter((item)=>item.traineeId!==trainee.id||item.metadata.source==="manual");state.menus.unshift(menu);return structuredClone(menu);
     },
     act(input:V3bAction){
       if(input.action==="assignPlanSource"){

@@ -76,6 +76,20 @@ test("trainer generates a menu for the selected assigned trainee", async () => {
   await assert.rejects(()=>repository.generate("trainee_4"),/not assigned/);
 });
 
+test("regenerating an AI plan resets the previous saved AI plan", async () => {
+  let version=0;
+  const provider:ExerciseGenerationProvider={name:"replace-ai",model:"test",generate:async(context)=>({...validOutput(context),title:`Generated AI ${++version}`})};
+  const repository=createV3bRepository(provider,structuredClone(v3bSeed));
+  const first=await repository.generate("member_demo");
+  repository.act({action:"reviewMenu",menuId:first.id,decision:"approved"});
+  assert.equal(repository.snapshot().menus.some((menu)=>menu.id===first.id&&menu.status==="approved"),true);
+  const second=await repository.generate("member_demo");
+  const aiMenus=repository.snapshot().menus.filter((menu)=>menu.traineeId==="member_demo"&&menu.metadata.source!=="manual");
+  assert.equal(aiMenus.length,1);
+  assert.equal(aiMenus[0].id,second.id);
+  assert.equal(aiMenus[0].status,"pending_review");
+});
+
 test("trainer owns each trainee plan source assignment", () => {
   const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
   assert.equal(repository.dashboard("trainee").planSource,"static");
