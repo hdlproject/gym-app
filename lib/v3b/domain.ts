@@ -3,7 +3,7 @@ import type { PortalSession } from "../v2/domain.ts";
 
 export type ExperienceLevel = "Beginner" | "Intermediate" | "Advanced";
 export type MenuStatus = "pending_review" | "approved" | "rejected";
-export type GenerationSource = "cloud" | "fallback";
+export type GenerationSource = "cloud" | "fallback" | "manual";
 export type PlanSource = "static" | "ai";
 
 export interface ExerciseCatalogItem {
@@ -67,10 +67,10 @@ export interface ExerciseMenu extends GeneratedMenuContent {
 
 export interface PerformanceExercise {
   exerciseId: string;
-  setsCompleted: number;
-  repsCompleted: number[];
-  loadKg: number | null;
-  completedPrescription: boolean;
+  prescribedSets: number;
+  prescribedReps: number[];
+  prescribedLoadKg: number | null;
+  score: number;
   trainerNote: string;
 }
 
@@ -81,7 +81,6 @@ export interface PerformanceRecord {
   recordedBy: string;
   recordedAt: string;
   experienceLevel: ExperienceLevel;
-  performanceScore: number;
   exercises: PerformanceExercise[];
 }
 
@@ -124,7 +123,6 @@ export interface GenerationContext {
     scheduledSessions: PortalSession[];
   };
   trainer: { id:string;name:string }|null;
-  previousPerformanceScore: number | null;
   previousPerformance: PerformanceExercise[];
   eligibleExercises: ExerciseCatalogItem[];
 }

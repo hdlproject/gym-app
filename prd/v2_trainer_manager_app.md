@@ -31,7 +31,8 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - It shows trainess and its progresses
 - The trainee progress will be shown in separate page and it is the same progress page as shown to the trainee, except it doesn't have any button
 - The progress page shows trainer assessment history, including performance
-  score, assigned experience, completed exercise results, load, and notes
+  scores per exercise, assigned experience, prescribed sets and repetitions,
+  and trainer notes. Submitted assessments are read-only
 - Static and AI plan construction are managed in a compact Plan management
   section inside each trainee's detail; there is no separate AI exercise-menu page
 - The detail remains one page but is separated into Overview, Plan, and

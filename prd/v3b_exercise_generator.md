@@ -86,18 +86,19 @@ accepted duration range of 20–120 minutes.
 ### Previous workout performance
 
 At the end of each trainer-led training session, the trainer assigns the
-trainee's current experience level and records an overall performance score from
-1–10. When exercise-level data is available, the trainer also records:
+trainee's current experience level and scores every prescribed exercise from
+1–10. For each exercise, the trainer records only:
 
 - Exercise identifier
-- Sets completed
-- Repetitions completed per set
-- Load used in kilograms, where applicable
-- Whether the prescribed work was completed
-- Optional trainer note
+- Exercise score
+- Trainer note
+
+The prescribed sets and repetitions are shown read-only from the saved plan and
+cannot be changed from the scoring page. After submission, the complete
+assessment card is read-only and cannot be edited or submitted again.
 
 The trainee cannot check out the session. Finishing the workout marks it as
-awaiting assessment. The trainer's successful Save performance action is the
+awaiting assessment. The trainer's successful Save assessment action is the
 authoritative session completion event: it stores the assessment, completes the
 session, and clears the trainee's active check-in in both portals.
 
@@ -134,14 +135,13 @@ related exercises defined by the exercise catalog.
     "id": "trainer_maya",
     "name": "Maya Chen"
   },
-  "previousPerformanceScore": 7,
   "previousPerformance": [
     {
       "exerciseId": "goblet_squat",
-      "setsCompleted": 3,
-      "repsCompleted": [10, 10, 9],
-      "loadKg": 24,
-      "completedPrescription": false,
+      "prescribedSets": 3,
+      "prescribedReps": [10, 10, 10],
+      "prescribedLoadKg": 24,
+      "score": 7,
       "trainerNote": "Form remained stable; repeat before increasing load"
     }
   ]
@@ -336,8 +336,18 @@ Quality metrics:
 Some UI improvements are necessary to provide the input data for the AI
 ### Trainer
 - Trainee items show in-progress or awaiting-assessment training. The trainer can
-  set experience, performance score, completed sets, and repetitions. Saving the
-  performance completes the trainee check-in.
+  set experience and one score and note per exercise. Prescribed sets and
+  repetitions are read-only. Saving the assessment completes the trainee
+  check-in, and the submitted card becomes read-only.
+- Static Plan management has one page-level mode at a time. In read-only mode,
+  all saved plan items are shown as read-only cards and the primary action is
+  Edit plan. In edit mode, every plan item becomes editable together, including
+  the plan item title. New plan appends a blank editable plan item without
+  replacing existing items, Add exercise adds a blank exercise row to a plan
+  item, and one Save plan button publishes the whole static plan before returning
+  the page to read-only mode. Completely blank new plan items or exercise rows
+  are discarded on save. Partially filled plan items or exercise rows must show a
+  validation error and remain editable.
 - Each trainee detail contains Plan management in its Plan tab for static or AI
   construction; AI menus are not centralized in separate navigation.
 - The trainer assigns Static or AI as the trainee's active plan source. AI can

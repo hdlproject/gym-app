@@ -81,30 +81,57 @@ test("trainer owns each trainee plan source assignment", () => {
   assert.equal(repository.dashboard("trainee").planSource,"static");
   repository.act({action:"assignPlanSource",traineeId:"member_demo",source:"ai"});
   assert.equal(repository.dashboard("trainee").planSource,"ai");
-  assert.throws(()=>repository.act({action:"assignPlanSource",traineeId:"trainee_2",source:"ai"}),/Approve an AI menu/);
+  assert.throws(()=>repository.act({action:"assignPlanSource",traineeId:"trainee_2",source:"ai"}),/Save an AI menu/);
   repository.act({action:"assignPlanSource",traineeId:"member_demo",source:"static"});
   assert.equal(repository.dashboard("trainee").planSource,"static");
 });
 
 test("trainer records the next experience level with the session assessment", () => {
-  const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
-  repository.act({action:"recordPerformance",sessionId:"session_1",traineeId:"member_demo",experienceLevel:"Advanced",performanceScore:8,exercises:[]});
-  assert.equal(repository.dashboard("trainee").experienceLevel,"Advanced");
+  const state=structuredClone(v3bSeed);state.performanceRecords=[];const freshRepository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},state);
+  freshRepository.act({action:"recordPerformance",sessionId:"session_1",traineeId:"member_demo",experienceLevel:"Advanced",exercises:[{exerciseId:"goblet_squat",score:8,trainerNote:"Good control"}]});
+  assert.equal(freshRepository.dashboard("trainee").experienceLevel,"Advanced");
 });
 
 test("saving trainer performance completes the trainee check-in", () => {
   const checkedIn=v2Repository.act({action:"checkIn",heightCm:175,weightKg:74.8}).activeCheckIn!;
   v2Repository.act({action:"finishWorkout"});
-  const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
-  repository.act({action:"recordPerformance",sessionId:checkedIn.sessionId!,traineeId:"member_demo",experienceLevel:"Intermediate",performanceScore:8,exercises:[]});
+  const state=structuredClone(v3bSeed);state.performanceRecords=[];const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},state);
+  const assessment={action:"recordPerformance" as const,sessionId:checkedIn.sessionId!,traineeId:"member_demo",experienceLevel:"Intermediate" as const,exercises:[{exerciseId:"goblet_squat",score:8,trainerNote:"Good control"}]};
+  repository.act(assessment);
   const traineeDashboard=v2Repository.dashboard("trainee");
   assert.equal(traineeDashboard.role,"trainee");
   if(traineeDashboard.role!=="trainee")throw new Error("Trainee dashboard unavailable");
   assert.equal(traineeDashboard.activeCheckIn,null);
   assert.equal(traineeDashboard.sessions.find((session)=>session.id===checkedIn.sessionId)?.status,"completed");
   const traineeResults=repository.dashboard("trainee");
-  assert.equal(traineeResults.performanceRecords.find((record)=>record.sessionId===checkedIn.sessionId)?.performanceScore,8);
+  assert.equal(traineeResults.performanceRecords.find((record)=>record.sessionId===checkedIn.sessionId)?.exercises[0]?.score,8);
   assert.equal(traineeResults.performanceRecords.find((record)=>record.sessionId===checkedIn.sessionId)?.experienceLevel,"Intermediate");
   const trainerResults=repository.dashboard("trainer");
   assert.ok(trainerResults.performanceRecords.some((record)=>record.sessionId===checkedIn.sessionId&&record.traineeId==="member_demo"));
+  assert.throws(()=>repository.act(assessment),/already been submitted/);
+});
+
+test("static plan save appends and edits all plan items together", () => {
+  const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
+  repository.act({action:"createStaticPlan",traineeId:"member_demo"});
+  repository.act({action:"createStaticPlan",traineeId:"member_demo"});
+  const drafts=repository.snapshot().menus.filter((menu)=>menu.traineeId==="member_demo"&&menu.status==="pending_review"&&menu.metadata.source==="manual");
+  assert.equal(drafts.length,2);
+  assert.notEqual(drafts[0].title,drafts[1].title);
+  assert.equal(drafts.every((draft)=>draft.exercises.length>=2),true);
+  const plans=drafts.map((draft,index)=>({menuId:draft.id,title:`Edited static plan ${index+1}`,exercises:draft.exercises}));
+  repository.act({action:"saveStaticPlan",traineeId:"member_demo",plans});
+  assert.equal(repository.snapshot().menus.filter((menu)=>plans.some((plan)=>plan.menuId===menu.id)&&menu.status==="approved").length,2);
+  repository.act({action:"saveStaticPlan",traineeId:"member_demo",plans:[{...plans[0],title:"Retitled static plan"}]});
+  assert.equal(repository.snapshot().menus.find((menu)=>menu.id===plans[0].menuId)?.title,"Retitled static plan");
+});
+
+test("static plan save can create a new filled manual plan", () => {
+  const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
+  const before=repository.snapshot().menus.filter((menu)=>menu.traineeId==="member_demo"&&menu.metadata.source==="manual").length;
+  repository.act({action:"saveStaticPlan",traineeId:"member_demo",plans:[{title:"Fresh manual plan",exercises:[{order:1,exerciseId:"goblet_squat",sets:3,reps:[10,10,10],load:{method:"rpe" as const,valueKg:null,targetRpe:7},restSeconds:90,note:""},{order:2,exerciseId:"barbell_squat",sets:3,reps:[8,8,8],load:{method:"rpe" as const,valueKg:null,targetRpe:7},restSeconds:120,note:""}]}]});
+  const manual=repository.snapshot().menus.filter((menu)=>menu.traineeId==="member_demo"&&menu.metadata.source==="manual");
+  assert.equal(manual.length,before+1);
+  assert.equal(manual[0].title,"Fresh manual plan");
+  assert.equal(manual[0].status,"approved");
 });

@@ -21,9 +21,9 @@ export const v3bSeed:V3bState={
     ],metadata:{source:"fallback",provider:"deterministic",model:"fallback-v1",promptVersion:"1.0",validatorVersion:"1.0",latencyMs:0,attempts:0,estimatedCostUsd:0},
   }],
   performanceRecords:[{
-    id:"performance_seed_1",sessionId:"session_1",traineeId:"member_demo",recordedBy:"trainer_maya",recordedAt:"2026-07-16T09:00:00+07:00",experienceLevel:"Intermediate",performanceScore:7,exercises:[
-      {exerciseId:"goblet_squat",setsCompleted:3,repsCompleted:[10,10,9],loadKg:24,completedPrescription:false,trainerNote:"Repeat this load before progressing"},
-      {exerciseId:"lat_pulldown",setsCompleted:3,repsCompleted:[10,10,10],loadKg:32,completedPrescription:true,trainerNote:"Ready for a small progression"},
+    id:"performance_seed_1",sessionId:"session_1",traineeId:"member_demo",recordedBy:"trainer_maya",recordedAt:"2026-07-16T09:00:00+07:00",experienceLevel:"Intermediate",exercises:[
+      {exerciseId:"goblet_squat",prescribedSets:3,prescribedReps:[10,10,10],prescribedLoadKg:24,score:7,trainerNote:"Stable form; repeat before increasing load"},
+      {exerciseId:"lat_pulldown",prescribedSets:3,prescribedReps:[10,10,10],prescribedLoadKg:null,score:8,trainerNote:"Good control throughout"},
     ],
   }],
 };
