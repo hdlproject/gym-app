@@ -34,12 +34,13 @@ export function getTrainingGoal(goal: Goal): TrainingGoalDefinition {
   return TRAINING_GOALS.find((item) => item.value === goal) ?? TRAINING_GOALS[0];
 }
 
-export function personalizeDashboard(source: DashboardData, goals: Goal[]): DashboardData {
+export function personalizeDashboard(source: DashboardData, goals: Goal[],preferences?:{targetSessionsPerWeek:number;sessionDurationMinutes:number}): DashboardData {
   const selectedGoals = goals.slice(0, 3);
   const definitions = selectedGoals.map(getTrainingGoal);
   const primary = definitions[0] ?? TRAINING_GOALS[0];
   const dashboard = structuredClone(source);
-  const target = selectedGoals.length === 1 ? primary.weeklyTarget : selectedGoals.length === 2 ? 4 : 5;
+  const defaultTarget = selectedGoals.length === 1 ? primary.weeklyTarget : selectedGoals.length === 2 ? 4 : 5;
+  const target = preferences?.targetSessionsPerWeek ?? defaultTarget;
   const blendedSessions: TrainingSession[] = [];
 
   for (let sessionIndex = 0; blendedSessions.length < target; sessionIndex += 1) {
@@ -47,18 +48,23 @@ export function personalizeDashboard(source: DashboardData, goals: Goal[]): Dash
     for (const definition of definitions) {
       const candidate = definition.sessions[sessionIndex % definition.sessions.length];
       if (!blendedSessions.some((item) => item.title === candidate.title)) {
-        blendedSessions.push({ ...candidate });
+        blendedSessions.push({ ...candidate, durationMinutes:preferences?.sessionDurationMinutes??candidate.durationMinutes });
         added = true;
         if (blendedSessions.length === target) break;
       }
     }
-    if (!added) break;
+    if (!added) {
+      const repeated=primary.sessions[sessionIndex%primary.sessions.length];
+      const occurrence=blendedSessions.filter((item)=>item.title.startsWith(repeated.title)).length+1;
+      blendedSessions.push({...repeated,title:`${repeated.title} · Session ${occurrence}`,durationMinutes:preferences?.sessionDurationMinutes??repeated.durationMinutes});
+    }
   }
 
   dashboard.member.goals = selectedGoals.length ? selectedGoals : [primary.value];
   dashboard.weeklyTarget = blendedSessions.length;
   dashboard.weeklyPlan = blendedSessions;
   dashboard.workout.title = primary.workoutTitle;
-  dashboard.workout.durationMinutes = primary.sessions[2].durationMinutes;
+  dashboard.workout.durationMinutes = preferences?.sessionDurationMinutes??primary.sessions[2].durationMinutes;
+  if(preferences){dashboard.member.targetSessionsPerWeek=preferences.targetSessionsPerWeek;dashboard.member.sessionDurationMinutes=preferences.sessionDurationMinutes;}
   return dashboard;
 }

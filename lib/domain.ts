@@ -27,6 +27,8 @@ export interface MemberProfile {
   heightCm: number;
   experience: "Beginner" | "Intermediate" | "Advanced";
   goals: Goal[];
+  targetSessionsPerWeek: number;
+  sessionDurationMinutes: number;
 }
 
 export interface Exercise {

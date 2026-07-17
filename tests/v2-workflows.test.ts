@@ -23,13 +23,16 @@ test("manager, trainer, and trainee workflows share operational state", () => {
 
   const checkedIn = v2Repository.act({ action: "checkIn", heightCm: 175, weightKg: 74.8 });
   assert.equal(checkedIn.activeCheckIn?.traineeId, "member_demo");
-  const checkedOut = v2Repository.act({ action: "checkOut" });
-  assert.equal(checkedOut.activeCheckIn, null);
+  const finished = v2Repository.act({ action: "finishWorkout" });
+  assert.ok(finished.activeCheckIn?.workoutFinishedAt);
+  assert.equal(v2Repository.completeSessionFromPerformance("member_demo",finished.activeCheckIn!.sessionId!),true);
+  assert.equal(v2Repository.dashboard("trainee").activeCheckIn, null);
 });
 
 test("v2 action validation rejects incomplete allocation and invalid measurements", () => {
   assert.equal(v2ActionSchema.safeParse({ action: "reviewAllocation", id: "alloc_1", decision: "approved" }).success, false);
   assert.equal(v2ActionSchema.safeParse({ action: "checkIn", heightCm: 40, weightKg: 10 }).success, false);
+  assert.equal(v2ActionSchema.safeParse({ action: "checkOut" }).success, false);
 });
 
 test("trainer can toggle arbitrary hours but cannot block or double-book occupied slots", () => {

@@ -7,7 +7,7 @@ const saveAvailability = z.object({ action: z.literal("saveAvailability"), days:
 const bookTrainerSlot = z.object({ action: z.literal("bookTrainerSlot"), trainerId: z.string(), date: z.string().date(), hour: z.number().int().min(0).max(23), menuTitle: z.string().trim().min(3).max(100) });
 const trainerRequest = z.object({ action: z.literal("requestTrainer"), kind: z.enum(["new", "change"]), reason: z.string().trim().min(5).max(200) });
 const checkIn = z.object({ action: z.literal("checkIn"), heightCm: z.number().min(100).max(250), weightKg: z.number().min(25).max(350) });
-const checkOut = z.object({ action: z.literal("checkOut") });
+const finishWorkout = z.object({ action: z.literal("finishWorkout") });
 
-export const v2ActionSchema = z.discriminatedUnion("action", [reviewRegistration, reviewAllocation, saveAvailability, bookTrainerSlot, trainerRequest, checkIn, checkOut]);
+export const v2ActionSchema = z.discriminatedUnion("action", [reviewRegistration, reviewAllocation, saveAvailability, bookTrainerSlot, trainerRequest, checkIn, finishWorkout]);
 export type V2Action = z.infer<typeof v2ActionSchema>;

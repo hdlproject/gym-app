@@ -40,3 +40,11 @@ test("every purpose supplies one session per weekly target", () => {
     assert.equal(goal.sessions.length, goal.weeklyTarget, goal.value);
   }
 });
+
+test("uses trainee-entered weekly target and session duration when building a plan", () => {
+  const dashboard=personalizeDashboard(dashboardSeed,["Build strength"],{targetSessionsPerWeek:5,sessionDurationMinutes:60});
+  assert.equal(dashboard.weeklyTarget,5);
+  assert.equal(dashboard.weeklyPlan.length,5);
+  assert.ok(dashboard.weeklyPlan.every((session)=>session.durationMinutes===60));
+  assert.equal(dashboard.workout.durationMinutes,60);
+});

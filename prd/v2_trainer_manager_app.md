@@ -30,6 +30,14 @@ While the previous PRD version focuses on the trainee, this version propose the 
 ### Trainee Management
 - It shows trainess and its progresses
 - The trainee progress will be shown in separate page and it is the same progress page as shown to the trainee, except it doesn't have any button
+- The progress page shows trainer assessment history, including performance
+  score, assigned experience, completed exercise results, load, and notes
+- Static and AI plan construction are managed in a compact Plan management
+  section inside each trainee's detail; there is no separate AI exercise-menu page
+- The detail remains one page but is separated into Overview, Plan, and
+  Performance tabs
+- The Plan tab lets the trainer assign either the static plan or a saved AI plan
+  to that trainee
 
 ## Trainee Pages
 ### Home
@@ -38,23 +46,33 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - It shows next training plan
 ### Plan
 - The Plan page will shows overall training menu and its details
+- It shows the static or AI plan assigned by the trainer; the trainee cannot
+  change the plan source
 - It shows which trainer handle the trainee if already had one
 - It shows book trainer button if haven't had one, or change trainer button if already had
 - It shows whether the training is already done or not
 - If already done, shows when
 - The plan item will go to the pop up menu details when clicked
 - The plan item has button to book a trainer slot
+- Booking from a plan item carries that program into scheduling, so the trainee
+  only chooses and confirms the trainer time and is not asked for the program again
 ### Schedule
 - It shows monthly calendar as the trainer page does
 - The Schedule page will show schedules related to the logged-in trainee and its training menu
 - It shows target monthly sessions and its current progresses
-- The calendar can be used to see trainer available slot and when it's clicked, the trainee will choose what menu from the plan to do at that slot
+- The calendar can be used to see trainer available slots. If scheduling starts
+  directly from the calendar, the trainee chooses a plan menu for the slot
 - The calendar only shows booked slot for the logged-in trainee, a booked slot for the others will shows as unavailable slot
 - The calendar will show the same pop-up as the plan item page does if the booked slot clicked
 ### Progress
 - It shows current progress
+- It shows the same trainer assessment results available in trainer-side trainee
+  management
 - A check-in button to start exercise and require trainee to input his/her height and weight
-- Finishing the final exercise automatically checks the trainee out; no manual check-out action is required
+- Finishing the final exercise marks the workout as awaiting trainer assessment;
+  it does not check the trainee out
+- Saving performance from the trainer page completes the session and checks the
+  trainee out, keeping both portals synchronized
 
 ## Manager Goal
 ### Registration

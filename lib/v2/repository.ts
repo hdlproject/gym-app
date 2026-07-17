@@ -12,7 +12,7 @@ if (process.env.NODE_ENV !== "production") globalThis.__formV2State = state;
 export const v2Repository = {
   dashboard(role: "manager" | "trainer" | "trainee") {
     if (role === "manager") return { role, registrations: state.registrations, allocationRequests: state.allocationRequests, trainers: state.trainers, summary: { pendingTrainers: state.registrations.filter((item) => item.role === "trainer" && item.status === "pending").length, pendingTrainees: state.registrations.filter((item) => item.role === "trainee" && item.status === "pending").length, unallocatedTrainees: state.trainees.filter((item) => !item.trainerId).length, newAllocations: state.allocationRequests.filter((item) => item.kind === "new" && item.status === "pending").length, changeRequests: state.allocationRequests.filter((item) => item.kind === "change" && item.status === "pending").length } };
-    if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability };
+    if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability, activeCheckIn:state.activeCheckIn };
     const trainee = state.trainees.find((item) => item.id === "member_demo")!;
     return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
   },
@@ -58,8 +58,28 @@ export const v2Repository = {
       const trainee = state.trainees.find((item) => item.id === "member_demo")!;
       state.allocationRequests.push({ id: crypto.randomUUID(), traineeId: trainee.id, traineeName: trainee.name, kind: input.kind, currentTrainerName: trainee.trainerName, requestedAt: new Date().toISOString(), reason: input.reason, status: "pending", allocatedTrainerId: null });
     }
-    if (input.action === "checkIn") state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString() };
-    if (input.action === "checkOut") state.activeCheckIn = null;
+    if (input.action === "checkIn") {
+      if(state.activeCheckIn)throw new Error("A workout is already checked in");
+      const session=state.sessions.filter((item)=>item.traineeId==="member_demo"&&item.status==="scheduled").sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
+      state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", sessionId:session?.id??null, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString(), workoutFinishedAt:null };
+    }
+    if (input.action === "finishWorkout") {
+      if(!state.activeCheckIn)throw new Error("No workout is checked in");
+      state.activeCheckIn.workoutFinishedAt=new Date().toISOString();
+    }
     return structuredClone(state);
+  },
+  completeSessionFromPerformance(traineeId:string,sessionId:string){
+    const active=state.activeCheckIn;
+    if(!active||active.traineeId!==traineeId||active.sessionId!==sessionId)return false;
+    if(!active.workoutFinishedAt)throw new Error("The trainee has not finished the workout");
+    const session=state.sessions.find((item)=>item.id===sessionId&&item.traineeId===traineeId);
+    const trainee=state.trainees.find((item)=>item.id===traineeId);
+    if(session&&session.status!=="completed"){
+      session.status="completed";
+      if(trainee){trainee.completedSessions+=1;trainee.lastSessionAt=new Date().toISOString();}
+    }
+    state.activeCheckIn=null;
+    return true;
   },
 };

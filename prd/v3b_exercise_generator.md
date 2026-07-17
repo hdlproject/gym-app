@@ -10,7 +10,7 @@ session by using a cloud AI model.
 Generate a personalized exercise menu that:
 
 - Supports the trainee's 1–3 ordered training purposes
-- Fits the session duration entered by the trainee
+- Fits the session duration already stored in the trainee profile or booking
 - Matches the trainee's experience level assigned by their trainer
 - Uses the trainee's previous workout performance when prescribing progression
 - Selects only exercises from the application's approved exercise catalog
@@ -56,10 +56,12 @@ Use a cloud AI model through a configured API URL and API key.
 
 ### Trainee profile
 
+- Age
 - Current height
 - Current weight
 - One to three ordered training purposes; the first purpose is primary
-- Experience level assigned by the trainer
+- Target sessions per week
+- Experience level assigned by the trainer at the end of a training session
 
 The trainee cannot assign or change their own experience level. Supported levels
 for the initial version are:
@@ -70,16 +72,22 @@ for the initial version are:
 
 ### Session request
 
-- Session duration in minutes, entered by the trainee
-- Optional training menu selected from the trainee's plan
+- Saved session duration from the trainee profile or next scheduled booking
+- Current weekly plan
+- Scheduled sessions and the next applicable training menu
+- Assigned trainer, when available
 
-The application must configure an accepted duration range. The initial
-recommended range is 20–120 minutes.
+The trainee does not complete a separate AI prompt, generation form, or plan
+source control. The assigned trainer chooses Static or AI for each trainee from
+that trainee's management detail. The server assembles all relevant stored data
+when the trainer generates an AI menu. The application must still enforce the
+accepted duration range of 20–120 minutes.
 
 ### Previous workout performance
 
-After each trainer-led training session, the trainer records performance for
-every exercise:
+At the end of each trainer-led training session, the trainer assigns the
+trainee's current experience level and records an overall performance score from
+1–10. When exercise-level data is available, the trainer also records:
 
 - Exercise identifier
 - Sets completed
@@ -87,6 +95,14 @@ every exercise:
 - Load used in kilograms, where applicable
 - Whether the prescribed work was completed
 - Optional trainer note
+
+The trainee cannot check out the session. Finishing the workout marks it as
+awaiting assessment. The trainer's successful Save performance action is the
+authoritative session completion event: it stores the assessment, completes the
+session, and clears the trainee's active check-in in both portals.
+
+Saved assessment results are displayed from the same record in both the
+trainer's trainee-progress management page and the trainee's Progress page.
 
 The generator receives the most relevant recent performance records. It should
 prefer recent records for the same exercise and may also use records for closely
@@ -98,9 +114,11 @@ related exercises defined by the exercise catalog.
 {
   "schemaVersion": "1.0",
   "trainee": {
+    "age": 29,
     "heightCm": 175,
     "weightKg": 74.8,
     "experienceLevel": "Intermediate",
+    "targetSessionsPerWeek": 3,
     "purposes": [
       "Build strength",
       "Football performance"
@@ -108,8 +126,15 @@ related exercises defined by the exercise catalog.
   },
   "session": {
     "durationMinutes": 50,
-    "selectedMenuTitle": "Lower Body Strength"
+    "selectedMenuTitle": "Lower Body Strength",
+    "weeklyPlan": ["Upper Body Strength", "Lower Body Strength"],
+    "scheduledSessions": ["2026-07-18T09:00:00+07:00"]
   },
+  "trainer": {
+    "id": "trainer_maya",
+    "name": "Maya Chen"
+  },
+  "previousPerformanceScore": 7,
   "previousPerformance": [
     {
       "exerciseId": "goblet_squat",
@@ -218,10 +243,13 @@ performance, or medical information.
 
 ## Generation Workflow
 
-1. The trainee selects a training menu and enters the session duration.
-2. The application loads the trainee's purposes and trainer-assigned experience
-   level.
-3. The application loads recent performance entered by the trainer.
+1. The trainer opens a trainee in Trainee Management and selects Generate AI
+   menu. There is no separate AI exercise-menu page.
+2. The application automatically loads the selected trainee's profile, purposes,
+   weekly plan, session duration, schedule, assigned trainer, and experience
+   level from the latest trainer session assessment.
+3. The application loads recent performance entered by the trainer. No extra
+   trainee input is requested.
 4. The application queries the approved exercise catalog and calculates hard
    volume, load, progression, and duration limits.
 5. The server sends structured input, eligible exercise identifiers, and hard
@@ -235,16 +263,15 @@ performance, or medical information.
 10. A valid generated menu is stored with its input snapshot and generation
     metadata.
 
-## Review and Publication
+## Save and Publication
 
-During the initial release, a generated menu must be reviewed and approved by a
-trainer before it becomes available to the trainee.
+During the initial release, a generated menu must be edited and saved by the
+assigned trainer before it becomes available to the trainee.
 
 The trainer can:
 
-- Approve the generated menu without changes
+- Save the generated menu without changes
 - Edit exercises, sets, repetitions, load, rest, or notes
-- Reject the menu and provide a reason
 
 Trainer changes must be stored so they can be used to evaluate and improve the
 generator later.
@@ -255,14 +282,14 @@ Store:
 
 - Input snapshot
 - Generated output
-- Final trainer-approved output
+- Final trainer-saved output
 - Model provider and model version
 - Prompt version
 - Input/output schema version
 - Validator version and validation results
 - Generation latency
 - Estimated generation cost
-- Creation, review, and approval timestamps
+- Creation and trainer-save timestamps
 
 ## Failure Handling
 
@@ -284,18 +311,18 @@ Hard requirements:
 - 100% valid exercise and equipment identifiers
 - 100% compliance with configured volume, duration, and progression limits
 - No exact load generated without sufficient performance history
-- No generated menu published without trainer approval during the initial release
+- No generated menu published without the trainer's Save plan action during the initial release
 - Pay no more than the configured cost limit per accepted generation
 
 Quality metrics:
 
-- Trainer approval rate
+- Trainer save rate
 - Average number of trainer edits per menu
 - Percentage of menus completed by trainees
 - Purpose coverage
 - Difference between prescribed and completed sets, repetitions, and load
 - Generation latency
-- Cost per trainer-approved menu
+- Cost per trainer-saved menu
 
 ## Future Scope
 
@@ -303,4 +330,21 @@ Quality metrics:
 - Fatigue, soreness, and readiness input
 - Equipment availability per gym branch
 - Automatic progression after the generator meets safety and quality thresholds
-- Fine-tuning using trainer-approved menus and trainer corrections
+- Fine-tuning using trainer-saved menus and trainer corrections
+
+## Extra UI
+Some UI improvements are necessary to provide the input data for the AI
+### Trainer
+- Trainee items show in-progress or awaiting-assessment training. The trainer can
+  set experience, performance score, completed sets, and repetitions. Saving the
+  performance completes the trainee check-in.
+- Each trainee detail contains Plan management in its Plan tab for static or AI
+  construction; AI menus are not centralized in separate navigation.
+- The trainer assigns Static or AI as the trainee's active plan source. AI can
+  only be assigned after at least one AI menu is saved.
+- Trainee detail is separated into Overview, Plan, and Performance tabs within
+  the same page.
+### Trainee
+- Trainee can input target number of sessions per week and its training duration in the build plan pop up
+- The trainee Plan page shows only the source assigned by the trainer and does
+  not provide Static/AI controls.

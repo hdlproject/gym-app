@@ -12,6 +12,8 @@ export const profileSchema = z.object({
     (goals) => new Set(goals).size === goals.length,
     "Purposes must be unique",
   ),
+  targetSessionsPerWeek: z.number().int().min(1).max(7),
+  sessionDurationMinutes: z.number().int().min(20).max(120),
 });
 
 export const membershipSchema = z.union([

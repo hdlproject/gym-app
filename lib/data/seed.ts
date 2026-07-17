@@ -10,6 +10,8 @@ export const dashboardSeed: DashboardData = {
     heightCm: 175,
     experience: "Beginner",
     goals: ["Build strength"],
+    targetSessionsPerWeek: 3,
+    sessionDurationMinutes: 50,
   },
   completedSessions: 2,
   weeklyTarget: 3,

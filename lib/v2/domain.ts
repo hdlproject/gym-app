@@ -68,9 +68,11 @@ export interface AvailabilityDay {
 export interface ActiveCheckIn {
   id: string;
   traineeId: string;
+  sessionId: string | null;
   heightCm: number;
   weightKg: number;
   checkedInAt: string;
+  workoutFinishedAt: string | null;
 }
 
 export interface V2State {
