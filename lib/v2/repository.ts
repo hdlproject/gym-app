@@ -61,7 +61,8 @@ export const v2Repository = {
     if (input.action === "checkIn") {
       if(state.activeCheckIn)throw new Error("A workout is already checked in");
       const session=state.sessions.filter((item)=>item.traineeId==="member_demo"&&item.status==="scheduled").sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
-      state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", sessionId:session?.id??null, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString(), workoutFinishedAt:null };
+      if(!session)throw new Error("Book a trainer session before checking in");
+      state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", sessionId:session.id, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString(), workoutFinishedAt:null };
     }
     if (input.action === "finishWorkout") {
       if(!state.activeCheckIn)throw new Error("No workout is checked in");
