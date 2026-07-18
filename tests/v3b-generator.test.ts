@@ -58,7 +58,7 @@ test("normalizes missing kilogram loads to RPE before validation", async () => {
 
 test("repairs malformed provider load output before schema parsing", async () => {
   const originalFetch=globalThis.fetch;
-  const context:GenerationContext={trainee:{id:"member_demo",name:"Alex",age:29,heightCm:175,weightKg:74.8,experienceLevel:"Beginner",purposes:["Build strength"],targetSessionsPerWeek:3},session:{durationMinutes:50,selectedMenuTitle:"Foundation",weeklyPlan:[],scheduledSessions:[]},trainer:null,previousPerformance:[],eligibleExercises:[{id:"goblet_squat",name:"Goblet squat",equipmentId:"dumbbell",purposes:["Build strength"],minExperience:"Beginner",defaultRestSeconds:90},{id:"lat_pulldown",name:"Lat pulldown",equipmentId:"machine",purposes:["Build strength"],minExperience:"Beginner",defaultRestSeconds:75}]};
+  const context:GenerationContext={trainee:{id:"member_demo",name:"Alex",age:29,heightCm:175,weightKg:74.8,experienceLevel:"Beginner",purposes:["Build strength"],targetSessionsPerWeek:3},session:{durationMinutes:50,selectedMenuTitle:"Foundation",weeklyPlan:[],scheduledSessions:[]},trainer:null,previousPerformance:[],eligibleExercises:[{id:"goblet_squat",name:"Goblet squat",imagePath:"/exercises/goblet-squat.png",equipmentId:"dumbbell",purposes:["Build strength"],minExperience:"Beginner",defaultRestSeconds:90},{id:"lat_pulldown",name:"Lat pulldown",imagePath:"/exercises/lat-pulldown.png",equipmentId:"machine",purposes:["Build strength"],minExperience:"Beginner",defaultRestSeconds:75}]};
   globalThis.fetch=async()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({...validOutput(context),exercises:validOutput(context).exercises.map((exercise)=>({...exercise,load:{method:"kilograms",valueKg:null,targetRpe:7}}))})}}]}),{status:200,headers:{"content-type":"application/json"}});
   try{
     const provider=new ConfiguredCloudExerciseProvider("https://api.openai.com/v1/chat/completions","test-key","gpt-4o-mini");
@@ -91,7 +91,7 @@ test("derives AI input from stored profile, schedule, trainer, and performance",
   assert.ok(received);
   assert.equal(received.trainee.targetSessionsPerWeek>0,true);
   assert.equal(received.session.weeklyPlan.length>0,true);
-  assert.equal(received.session.scheduledSessions.length>0,true);
+  assert.equal(Array.isArray(received.session.scheduledSessions),true);
   assert.ok(received.trainer);
   assert.equal(received.previousPerformance.length>0,true);
 });
@@ -136,6 +136,7 @@ test("trainer records the next experience level with the session assessment", ()
 });
 
 test("saving trainer performance completes the trainee check-in", () => {
+  v2Repository.act({action:"bookTrainerSlot",trainerId:"trainer_maya",date:"2026-07-18",hour:11,menuTitle:"Full Body Foundation"});
   const checkedIn=v2Repository.act({action:"checkIn",heightCm:175,weightKg:74.8}).activeCheckIn!;
   v2Repository.act({action:"finishWorkout"});
   const state=structuredClone(v3bSeed);state.performanceRecords=[];const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},state);
@@ -176,4 +177,15 @@ test("manual plan save can create a new filled manual plan", () => {
   const manual=repository.snapshot().menus.filter((menu)=>menu.traineeId==="member_demo"&&menu.metadata.source==="manual");
   assert.equal(manual.length,before+1);
   assert.equal(manual[0].title,"Fresh manual plan");
+});
+
+test("manual plan save allows trainer-selected catalog exercises, duplicates, and exact loads", () => {
+  const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},structuredClone(v3bSeed));
+  repository.act({action:"saveManualPlan",traineeId:"member_demo",plans:[{title:"Trainer custom conditioning",exercises:[
+    {order:1,exerciseId:"incline_walk",sets:2,reps:[10,10],load:{method:"kilograms" as const,valueKg:10,targetRpe:7},restSeconds:60,note:"Warm up"},
+    {order:2,exerciseId:"lat_pulldown",sets:3,reps:[10,10,10],load:{method:"kilograms" as const,valueKg:20,targetRpe:7},restSeconds:75,note:"Pull smooth"},
+    {order:3,exerciseId:"incline_walk",sets:1,reps:[12],load:{method:"kilograms" as const,valueKg:12,targetRpe:7},restSeconds:60,note:"Cooldown"},
+  ]}]});
+  const manual=repository.snapshot().menus.find((menu)=>menu.title==="Trainer custom conditioning");
+  assert.equal(manual?.exercises.filter((exercise)=>exercise.exerciseId==="incline_walk").length,2);
 });

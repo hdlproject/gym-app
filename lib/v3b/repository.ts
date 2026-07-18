@@ -36,6 +36,11 @@ function validateMenu(content:GeneratedMenuContent,context:GenerationContext):st
   }
   return errors;
 }
+function validateManualMenu(content:GeneratedMenuContent):string[]{
+  const parsed=generatedMenuSchema.safeParse(content);if(!parsed.success)return parsed.error.issues.map((issue)=>issue.message);
+  const catalogIds=new Set(exerciseCatalog.map((exercise)=>exercise.id));
+  return content.exercises.flatMap((exercise)=>catalogIds.has(exercise.exerciseId)?[]:[`Exercise ${exercise.exerciseId} is unknown`]);
+}
 
 export function createV3bRepository(provider:ExerciseGenerationProvider,state:V3bState=structuredClone(v3bSeed)){
   state.planAssignments??=structuredClone(v3bSeed.planAssignments);
@@ -97,7 +102,7 @@ export function createV3bRepository(provider:ExerciseGenerationProvider,state:V3
       if(input.action==="saveManualPlan"){
         const v2=v2Repository.dashboard("trainer");if(v2.role!=="trainer")throw new Error("Trainer dashboard unavailable");const trainee=v2.trainees.find((item)=>item.id===input.traineeId);if(!trainee)throw new Error("Trainee is not assigned to this trainer");
         const assignment=state.experienceAssignments.find((item)=>item.traineeId===trainee.id);if(!assignment)throw new Error("Experience level is required");
-        const plans=input.plans.map((plan)=>{const existing=plan.menuId?state.menus.find((item)=>item.id===plan.menuId&&item.traineeId===trainee.id&&item.metadata.source==="manual"):null;if(plan.menuId&&!existing)throw new Error("Manual plan item not found");const menu=existing??{id:crypto.randomUUID(),traineeId:trainee.id,traineeName:trainee.name,requestedDurationMinutes:50,selectedMenuTitle:null,createdAt:new Date().toISOString(),schemaVersion:"1.0" as const,title:plan.title,primaryPurpose:trainee.goals[0],secondaryPurposes:trainee.goals.slice(1),estimatedDurationMinutes:50,exercises:plan.exercises,metadata:{source:"manual" as const,provider:"trainer",model:"manual-v1",promptVersion:"1.0",validatorVersion:"1.0",latencyMs:0,attempts:0,estimatedCostUsd:0}};const candidate={...menu,title:plan.title,exercises:plan.exercises};const context:GenerationContext={trainee:{id:trainee.id,name:trainee.name,age:dashboardSeed.member.age,heightCm:dashboardSeed.member.heightCm,weightKg:trainee.weightKg,experienceLevel:assignment.level,purposes:trainee.goals,targetSessionsPerWeek:trainee.monthlyTarget/4},session:{durationMinutes:menu.requestedDurationMinutes,selectedMenuTitle:menu.selectedMenuTitle,weeklyPlan:[],scheduledSessions:v2.sessions.filter((session)=>session.traineeId===trainee.id)},trainer:trainee.trainerId&&trainee.trainerName?{id:trainee.trainerId,name:trainee.trainerName}:null,previousPerformance:latestPerformance(state,trainee.id),eligibleExercises:eligibleExercises(trainee.goals,assignment.level)};const errors=validateMenu(candidate,context);if(errors.length)throw new Error(errors.join("; "));return {menu,title:plan.title,exercises:plan.exercises,isNew:!existing};});
+        const plans=input.plans.map((plan)=>{const existing=plan.menuId?state.menus.find((item)=>item.id===plan.menuId&&item.traineeId===trainee.id&&item.metadata.source==="manual"):null;if(plan.menuId&&!existing)throw new Error("Manual plan item not found");const menu=existing??{id:crypto.randomUUID(),traineeId:trainee.id,traineeName:trainee.name,requestedDurationMinutes:50,selectedMenuTitle:null,createdAt:new Date().toISOString(),schemaVersion:"1.0" as const,title:plan.title,primaryPurpose:trainee.goals[0],secondaryPurposes:trainee.goals.slice(1),estimatedDurationMinutes:50,exercises:plan.exercises,metadata:{source:"manual" as const,provider:"trainer",model:"manual-v1",promptVersion:"1.0",validatorVersion:"1.0",latencyMs:0,attempts:0,estimatedCostUsd:0}};const candidate={...menu,title:plan.title,exercises:plan.exercises};const errors=validateManualMenu(candidate);if(errors.length)throw new Error(errors.join("; "));return {menu,title:plan.title,exercises:plan.exercises,isNew:!existing};});
         for(const item of plans){item.menu.title=item.title;item.menu.exercises=item.exercises;if(item.isNew)state.menus.unshift(item.menu);}
       }
       if(input.action==="recordPerformance"){

@@ -118,7 +118,7 @@ export class ConfiguredCloudExerciseProvider implements ExerciseGenerationProvid
     try{
       const isAnthropic=new URL(this.url).hostname==="api.anthropic.com";
       const system="Generate one safe gym session. Return only the requested JSON object. Use only supplied eligible exercise IDs, keep primaryPurpose equal to the trainee's first purpose, keep secondaryPurposes equal to the remaining trainee purposes, make reps length equal sets, and never invent performance.";
-      const userContent=JSON.stringify({context,outputSchema:generatedMenuJsonSchema,hardLimits:{sets:[1,6],reps:[1,30],restSeconds:[30,240],maximumLoadIncreasePercent:10},validationErrors});
+      const userContent=JSON.stringify({context,outputSchema:generatedMenuJsonSchema,hardLimits:{sets:[1,5],reps:[1,30],restSeconds:[30,240],maximumLoadIncreasePercent:10},validationErrors});
       const headers:Record<string,string>=isAnthropic
         ? {"x-api-key":this.apiKey,"anthropic-version":"2023-06-01","content-type":"application/json"}
         : {authorization:`Bearer ${this.apiKey}`,"content-type":"application/json"};
