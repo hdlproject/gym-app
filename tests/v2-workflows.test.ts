@@ -21,8 +21,10 @@ test("manager, trainer, and trainee workflows share operational state", () => {
   const allocated = v2Repository.act({ action: "reviewAllocation", id: "alloc_1", decision: "approved", trainerId: "trainer_bima" });
   assert.equal(allocated.trainees.find((item) => item.id === "trainee_4")?.trainerId, "trainer_bima");
 
+  v2Repository.act({ action: "bookTrainerSlot", trainerId: "trainer_maya", date: "2026-07-18", hour: 10, menuTitle: "Full Body Foundation" });
   const checkedIn = v2Repository.act({ action: "checkIn", heightCm: 175, weightKg: 74.8 });
   assert.equal(checkedIn.activeCheckIn?.traineeId, "member_demo");
+  assert.ok(checkedIn.checkInHistory.some((item) => item.id === checkedIn.activeCheckIn?.id && item.weightKg === 74.8));
   const finished = v2Repository.act({ action: "finishWorkout" });
   assert.ok(finished.activeCheckIn?.workoutFinishedAt);
   assert.equal(v2Repository.completeSessionFromPerformance("member_demo",finished.activeCheckIn!.sessionId!),true);

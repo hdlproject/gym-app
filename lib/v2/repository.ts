@@ -8,13 +8,16 @@ declare global {
 
 const state = globalThis.__formV2State ?? structuredClone(v2Seed);
 if (process.env.NODE_ENV !== "production") globalThis.__formV2State = state;
+state.checkInHistory ??= structuredClone(v2Seed.checkInHistory);
+state.sessions = state.sessions.filter((session) => !(session.id === "session_4" && session.traineeId === "member_demo" && session.startsAt === "2026-07-18T10:00:00+07:00"));
+ensureDateAvailability(todayKey());
 
 export const v2Repository = {
   dashboard(role: "manager" | "trainer" | "trainee") {
     if (role === "manager") return { role, registrations: state.registrations, allocationRequests: state.allocationRequests, trainers: state.trainers, summary: { pendingTrainers: state.registrations.filter((item) => item.role === "trainer" && item.status === "pending").length, pendingTrainees: state.registrations.filter((item) => item.role === "trainee" && item.status === "pending").length, unallocatedTrainees: state.trainees.filter((item) => !item.trainerId).length, newAllocations: state.allocationRequests.filter((item) => item.kind === "new" && item.status === "pending").length, changeRequests: state.allocationRequests.filter((item) => item.kind === "change" && item.status === "pending").length } };
-    if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability, activeCheckIn:state.activeCheckIn };
+    if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability, activeCheckIn:state.activeCheckIn, checkInHistory:state.checkInHistory };
     const trainee = state.trainees.find((item) => item.id === "member_demo")!;
-    return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
+    return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, checkInHistory:state.checkInHistory.filter((item)=>item.traineeId===trainee.id), pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
   },
 
   act(input: V2Action) {
@@ -62,7 +65,12 @@ export const v2Repository = {
       if(state.activeCheckIn)throw new Error("A workout is already checked in");
       const session=state.sessions.filter((item)=>item.traineeId==="member_demo"&&item.status==="scheduled").sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
       if(!session)throw new Error("Book a trainer session before checking in");
-      state.activeCheckIn = { id: crypto.randomUUID(), traineeId: "member_demo", sessionId:session.id, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt: new Date().toISOString(), workoutFinishedAt:null };
+      const checkedInAt=new Date().toISOString();
+      const id=crypto.randomUUID();
+      state.activeCheckIn = { id, traineeId: "member_demo", sessionId:session.id, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt, workoutFinishedAt:null };
+      state.checkInHistory.push({ id, traineeId:"member_demo", sessionId:session.id, heightCm:input.heightCm, weightKg:input.weightKg, checkedInAt });
+      const trainee=state.trainees.find((item)=>item.id==="member_demo");
+      if(trainee){trainee.trend=Number((input.weightKg-trainee.weightKg).toFixed(1));trainee.weightKg=input.weightKg;}
     }
     if (input.action === "finishWorkout") {
       if(!state.activeCheckIn)throw new Error("No workout is checked in");
@@ -84,3 +92,11 @@ export const v2Repository = {
     return true;
   },
 };
+
+function ensureDateAvailability(date:string){
+  if(!date.startsWith("2026-07")) return;
+  if(!state.availability.some((day)=>day.date===date)) state.availability.push({date,availableHours:[8,9,10,11,12,13,14]});
+  state.availability.sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function todayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}

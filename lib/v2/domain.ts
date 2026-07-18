@@ -75,6 +75,15 @@ export interface ActiveCheckIn {
   workoutFinishedAt: string | null;
 }
 
+export interface CheckInRecord {
+  id: string;
+  traineeId: string;
+  sessionId: string | null;
+  heightCm: number;
+  weightKg: number;
+  checkedInAt: string;
+}
+
 export interface V2State {
   registrations: RegistrationReview[];
   allocationRequests: AllocationRequest[];
@@ -83,4 +92,5 @@ export interface V2State {
   sessions: PortalSession[];
   availability: AvailabilityDay[];
   activeCheckIn: ActiveCheckIn | null;
+  checkInHistory: CheckInRecord[];
 }

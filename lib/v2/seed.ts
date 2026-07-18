@@ -27,7 +27,6 @@ export const v2Seed: V2State = {
     { id: "session_1", traineeId: "member_demo", traineeName: "Alex Rivera", trainerId: "trainer_maya", startsAt: "2026-07-16T08:00:00+07:00", durationMinutes: 50, menuTitle: "Full Body Foundation", focus: "Squat technique & total-body strength", status: "completed" },
     { id: "session_2", traineeId: "trainee_2", traineeName: "Farhan Malik", trainerId: "trainer_maya", startsAt: "2026-07-16T10:00:00+07:00", durationMinutes: 45, menuTitle: "Football Strength & Power", focus: "Acceleration and lower-body power", status: "scheduled" },
     { id: "session_3", traineeId: "trainee_3", traineeName: "Mira Tan", trainerId: "trainer_maya", startsAt: "2026-07-16T14:30:00+07:00", durationMinutes: 45, menuTitle: "Metabolic Full Body", focus: "Sustainable conditioning", status: "scheduled" },
-    { id: "session_4", traineeId: "member_demo", traineeName: "Alex Rivera", trainerId: "trainer_maya", startsAt: "2026-07-18T10:00:00+07:00", durationMinutes: 50, menuTitle: "Lower Body Strength", focus: "Squat, hinge & core", status: "scheduled" },
   ],
   availability: [
     { date: "2026-07-16", availableHours: [7,8,9,10,11,14,15,16,17,18] },
@@ -35,4 +34,12 @@ export const v2Seed: V2State = {
     { date: "2026-07-18", availableHours: [8,9,10,11,12,13,14] },
   ],
   activeCheckIn: null,
+  checkInHistory: [
+    { id:"checkin_seed_1", traineeId:"member_demo", sessionId:"session_seed_0", heightCm:175, weightKg:76.4, checkedInAt:"2026-06-11T08:00:00+07:00" },
+    { id:"checkin_seed_2", traineeId:"member_demo", sessionId:"session_seed_1", heightCm:175, weightKg:75.9, checkedInAt:"2026-06-18T08:00:00+07:00" },
+    { id:"checkin_seed_3", traineeId:"member_demo", sessionId:"session_seed_2", heightCm:175, weightKg:75.5, checkedInAt:"2026-06-25T08:00:00+07:00" },
+    { id:"checkin_seed_4", traineeId:"member_demo", sessionId:"session_seed_3", heightCm:175, weightKg:75.1, checkedInAt:"2026-07-02T08:00:00+07:00" },
+    { id:"checkin_seed_5", traineeId:"member_demo", sessionId:"session_seed_4", heightCm:175, weightKg:74.9, checkedInAt:"2026-07-09T08:00:00+07:00" },
+    { id:"checkin_seed_6", traineeId:"member_demo", sessionId:"session_1", heightCm:175, weightKg:74.8, checkedInAt:"2026-07-16T08:00:00+07:00" },
+  ],
 };
