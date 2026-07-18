@@ -8,6 +8,7 @@ export type PlanSource = "manual" | "ai";
 export interface ExerciseCatalogItem {
   id: string;
   name: string;
+  imagePath: string;
   equipmentId: string;
   purposes: Goal[];
   minExperience: ExperienceLevel;
