@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Personalized training, gym reservations, and coaching.",
 };
 
-export const viewport: Viewport = { themeColor: "#14211d" };
+export const viewport: Viewport = { themeColor: "#0a0b0d" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body>{children}</body></html>;
