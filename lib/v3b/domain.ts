@@ -2,9 +2,8 @@ import type { Goal, TrainingSession } from "../domain.ts";
 import type { PortalSession } from "../v2/domain.ts";
 
 export type ExperienceLevel = "Beginner" | "Intermediate" | "Advanced";
-export type MenuStatus = "pending_review" | "approved" | "rejected";
-export type GenerationSource = "cloud" | "fallback" | "manual";
-export type PlanSource = "static" | "ai";
+export type GenerationSource = "cloud" | "manual";
+export type PlanSource = "manual" | "ai";
 
 export interface ExerciseCatalogItem {
   id: string;
@@ -57,11 +56,7 @@ export interface ExerciseMenu extends GeneratedMenuContent {
   traineeName: string;
   requestedDurationMinutes: number;
   selectedMenuTitle: string | null;
-  status: MenuStatus;
   createdAt: string;
-  reviewedAt: string | null;
-  reviewedBy: string | null;
-  rejectionReason: string | null;
   metadata: GenerationMetadata;
 }
 

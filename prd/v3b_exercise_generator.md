@@ -61,7 +61,7 @@ Use a cloud AI model through a configured API URL and API key.
 - Current weight
 - One to three ordered training purposes; the first purpose is primary
 - Target sessions per week
-- Experience level assigned by the trainer at the end of a training session
+- Experience level assigned by the trainer
 
 The trainee cannot assign or change their own experience level. Supported levels
 for the initial version are:
@@ -69,6 +69,11 @@ for the initial version are:
 - Beginner
 - Intermediate
 - Advanced
+
+The trainer can set an initial experience level before the trainee has any
+submitted session assessment. After at least one assessment exists, the initial
+assessment card becomes read-only and the trainee's current experience level can
+only be updated through future saved session assessments.
 
 ### Session request
 
@@ -78,14 +83,15 @@ for the initial version are:
 - Assigned trainer, when available
 
 The trainee does not complete a separate AI prompt, generation form, or plan
-source control. The assigned trainer chooses Static or AI for each trainee from
-that trainee's management detail. The server assembles all relevant stored data
-when the trainer generates an AI menu. The application must still enforce the
-accepted duration range of 20–120 minutes.
+source control. The assigned trainer previews Manual or AI construction from
+that trainee's management detail, then explicitly applies the plan source that
+the trainee should see. The server assembles all relevant stored data when the
+trainer generates an AI menu. The application must still enforce the accepted
+duration range of 20–120 minutes.
 
 ### Previous workout performance
 
-At the end of each trainer-led training session, the trainer assigns the
+At the end of each trainer-led training session, the trainer can update the
 trainee's current experience level and scores every prescribed exercise from
 1–10. For each exercise, the trainer records only:
 
@@ -105,7 +111,9 @@ session, and clears the trainee's active check-in in both portals.
 Saved assessment results are displayed from the same record in both the
 trainer's trainee-progress management page and the trainee's Progress page.
 
-The generator receives the most relevant recent performance records. It should
+The generator receives the most relevant recent performance records when they
+exist. For the first AI-generated plan, previous performance may be empty and
+the generator must avoid prescribing exact loads without history. It should
 prefer recent records for the same exercise and may also use records for closely
 related exercises defined by the exercise catalog.
 
@@ -243,12 +251,13 @@ performance, or medical information.
 
 ## Generation Workflow
 
-1. The trainer opens a trainee in Trainee Management and selects Generate AI
-   menu. There is no separate AI exercise-menu page.
+1. The trainer opens a trainee in Trainee Management, opens the Plan tab, and
+   chooses AI plan construction. There is no separate AI exercise-menu page.
 2. The application automatically loads the selected trainee's profile, purposes,
    weekly plan, session duration, schedule, assigned trainer, and experience
-   level from the latest trainer session assessment.
-3. The application loads recent performance entered by the trainer. No extra
+   level from the trainer's initial assessment or latest session assessment.
+3. The application loads recent performance entered by the trainer when it
+   exists. No extra
    trainee input is requested.
 4. The application queries the approved exercise catalog and calculates hard
    volume, load, progression, and duration limits.
@@ -258,23 +267,23 @@ performance, or medical information.
 7. The application validates identifiers, volume, load progression, purpose
    coverage, and estimated duration.
 8. If validation fails, the application retries once with the validation errors.
-9. If the retry fails, the application uses a deterministic fallback menu or
-   requires the trainer to create the menu manually.
+9. If the retry fails, generation fails and the trainer must retry later or
+   create the menu manually.
 10. A valid generated menu is stored with its input snapshot and generation
     metadata.
 
 ## Save and Publication
 
-During the initial release, a generated menu must be edited and saved by the
-assigned trainer before it becomes available to the trainee.
+During the initial release, a generated AI menu is saved immediately after it
+passes application validation. No separate AI Save plan button is required.
 
 The trainer can:
 
-- Save the generated menu without changes
-- Edit exercises, sets, repetitions, load, rest, or notes
+- Regenerate the AI menu if the result is not acceptable
 
-Trainer changes must be stored so they can be used to evaluate and improve the
-generator later.
+AI-generated plans are read-only in this version. Trainer-authored changes
+belong in the manual plan path, while AI regeneration replaces only the saved AI
+plan for that trainee.
 
 ## Stored Generation Metadata
 
@@ -299,8 +308,8 @@ Store:
 - Reject unknown exercise or equipment identifiers
 - Reject loads or volume outside application limits
 - Retry a validation failure at most once
-- Use a deterministic fallback or trainer-created menu when the provider is
-  unavailable or the retry fails
+- Show an error when the provider is unavailable, out of credit, rate-limited,
+  or the retry fails
 - Show a clear non-technical error to the trainee
 
 ## Acceptance Criteria
@@ -311,18 +320,17 @@ Hard requirements:
 - 100% valid exercise and equipment identifiers
 - 100% compliance with configured volume, duration, and progression limits
 - No exact load generated without sufficient performance history
-- No generated menu published without the trainer's Save plan action during the initial release
+- No generated menu published unless it passes application validation
 - Pay no more than the configured cost limit per accepted generation
 
 Quality metrics:
 
-- Trainer save rate
-- Average number of trainer edits per menu
+- Trainer regeneration rate
 - Percentage of menus completed by trainees
 - Purpose coverage
 - Difference between prescribed and completed sets, repetitions, and load
 - Generation latency
-- Cost per trainer-saved menu
+- Cost per generated menu
 
 ## Future Scope
 
@@ -335,31 +343,37 @@ Quality metrics:
 ## Extra UI
 Some UI improvements are necessary to provide the input data for the AI
 ### Trainer
+- In the trainee Plan tab, the trainer can set or update the trainee's initial
+  experience level before any submitted session assessment exists. This enables
+  first-plan AI generation while previous performance is still empty. Once a
+  session assessment exists, the initial assessment card is read-only.
 - Trainee items show in-progress or awaiting-assessment training. The trainer can
   set experience and one score and note per exercise. Prescribed sets and
   repetitions are read-only. Saving the assessment completes the trainee
   check-in, and the submitted card becomes read-only.
-- Static Plan management has one page-level mode at a time. In read-only mode,
+- Manual Plan management has one page-level mode at a time. In read-only mode,
   all saved plan items are shown as read-only cards and the primary action is
   Edit plan. In edit mode, every plan item becomes editable together, including
   the plan item title. New plan appends a blank editable plan item without
   replacing existing items, Add exercise adds a blank exercise row to a plan
-  item, and one Save plan button publishes the whole static plan before returning
+  item, and one Save plan button publishes the whole manual plan before returning
   the page to read-only mode. Completely blank new plan items or exercise rows
   are discarded on save. Partially filled plan items or exercise rows must show a
   validation error and remain editable.
-- Each trainee detail contains Plan management in its Plan tab for static or AI
+- Each trainee detail contains Plan management in its Plan tab for manual or AI
   construction; AI menus are not centralized in separate navigation.
 - AI Plan management is read-only after generation. The trainer cannot edit
-  generated exercises. Saving publishes the generated draft as-is. Regenerating
-  clears the existing saved or draft AI plan for that trainee first, then creates
-  a replacement draft, so the saved AI plan remains empty until the new draft is
-  saved.
-- The trainer assigns Static or AI as the trainee's active plan source. AI can
-  only be assigned after at least one AI menu is saved.
+  generated exercises. Generated AI plans are saved immediately after successful
+  validation. Regenerating clears the existing saved AI plan for that trainee
+  first, then creates a replacement saved AI plan.
+- The trainer can toggle Manual or AI in the Plan tab to preview that
+  construction area without changing the trainee-facing plan source. A separate
+  Apply plan source button persists the selected source. If AI is applied before
+  a saved AI plan exists, the trainee sees no AI-generated plan until generation
+  succeeds.
 - Trainee detail is separated into Overview, Plan, and Performance tabs within
   the same page.
 ### Trainee
 - Trainee can input target number of sessions per week and its training duration in the build plan pop up
 - The trainee Plan page shows only the source assigned by the trainer and does
-  not provide Static/AI controls.
+  not provide Manual/AI controls.

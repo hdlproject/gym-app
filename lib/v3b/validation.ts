@@ -13,10 +13,10 @@ export const trainerGenerateRequestSchema = z.object({traineeId:z.string().trim(
 
 const performanceExerciseSchema = z.object({exerciseId:z.string().min(2).max(80),score:z.number().int().min(1).max(10),trainerNote:z.string().trim().max(240)});
 export const v3bActionSchema = z.discriminatedUnion("action",[
-  z.object({action:z.literal("assignPlanSource"),traineeId:z.string(),source:z.enum(["static","ai"])}),
-  z.object({action:z.literal("createStaticPlan"),traineeId:z.string()}),
-  z.object({action:z.literal("saveStaticPlan"),traineeId:z.string(),plans:z.array(z.object({menuId:z.string().optional(),title:z.string().trim().min(3).max(100),exercises:z.array(generatedExerciseSchema).min(2).max(12)})).min(1).max(12)}),
-  z.object({action:z.literal("reviewMenu"),menuId:z.string(),decision:z.enum(["approved","rejected"]),reason:z.string().trim().max(240).optional(),exercises:z.array(generatedExerciseSchema).min(2).max(12).optional()}),
+  z.object({action:z.literal("assignPlanSource"),traineeId:z.string(),source:z.enum(["manual","ai"])}),
+  z.object({action:z.literal("assignExperience"),traineeId:z.string(),experienceLevel:experienceLevelSchema}),
+  z.object({action:z.literal("createManualPlan"),traineeId:z.string()}),
+  z.object({action:z.literal("saveManualPlan"),traineeId:z.string(),plans:z.array(z.object({menuId:z.string().optional(),title:z.string().trim().min(3).max(100),exercises:z.array(generatedExerciseSchema).min(2).max(12)})).min(1).max(12)}),
   z.object({action:z.literal("recordPerformance"),sessionId:z.string(),traineeId:z.string(),experienceLevel:experienceLevelSchema,exercises:z.array(performanceExerciseSchema).min(1).max(12)}),
 ]);
 export type V3bAction = z.infer<typeof v3bActionSchema>;

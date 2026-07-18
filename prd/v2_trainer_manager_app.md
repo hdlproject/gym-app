@@ -33,11 +33,11 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - The progress page shows trainer assessment history, including performance
   scores per exercise, assigned experience, prescribed sets and repetitions,
   and trainer notes. Submitted assessments are read-only
-- Static and AI plan construction are managed in a compact Plan management
+- Manual and AI plan construction are managed in a compact Plan management
   section inside each trainee's detail; there is no separate AI exercise-menu page
 - The detail remains one page but is separated into Overview, Plan, and
   Performance tabs
-- The Plan tab lets the trainer assign either the static plan or a saved AI plan
+- The Plan tab lets the trainer assign either the manual plan or a saved AI plan
   to that trainee
 
 ## Trainee Pages
@@ -47,7 +47,7 @@ While the previous PRD version focuses on the trainee, this version propose the 
 - It shows next training plan
 ### Plan
 - The Plan page will shows overall training menu and its details
-- It shows the static or AI plan assigned by the trainer; the trainee cannot
+- It shows the manual or AI plan assigned by the trainer; the trainee cannot
   change the plan source
 - It shows which trainer handle the trainee if already had one
 - It shows book trainer button if haven't had one, or change trainer button if already had
