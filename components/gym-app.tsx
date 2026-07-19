@@ -17,6 +17,7 @@ type TraineeOperations = { trainee:PortalTrainee; sessions:PortalSession[]; acti
 type TraineePlanSnapshot = { menus:ExerciseMenu[]; planSource:PlanSource };
 type TrainingDetail = { title:string; status:"completed"|"scheduled"|"planned"; dateLabel:string; durationMinutes:number; focus:string; trainerName:string };
 type BookingInitial = { date?:string; hour?:number; menuTitle?:string };
+type MembershipSelection = { plan:MembershipPlan; billing?:BillingCycle };
 
 const navItems: { id: View; icon: string; label: string }[] = [
   { id: "home", icon: "⌂", label: "Home" }, { id: "plan", icon: "◫", label: "My plan" },
@@ -34,6 +35,8 @@ export function GymApp() {
   const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const [plan, setPlan] = useState<MembershipPlan>("Unlimited");
+  const [membership, setMembership] = useState<MembershipSelection|null>(null);
+  const [changingMembership, setChangingMembership] = useState(false);
   const [busy, setBusy] = useState(false);
   const [traineeOperations,setTraineeOperations] = useState<TraineeOperations|null>(null);
   const [selectedTrainingDetail,setSelectedTrainingDetail] = useState<TrainingDetail|null>(null);
@@ -45,6 +48,17 @@ export function GymApp() {
     fetch("/api/dashboard").then((r) => r.ok ? r.json() : Promise.reject()).then(setDashboard).catch(() => undefined);
     fetch("/api/v2/dashboard").then(async (r)=>r.status===401||r.status===403?redirectToActiveSession():r.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);
     fetch("/api/v3b/dashboard").then((r)=>r.json()).then(setTraineePlanSnapshot).catch(()=>undefined);
+    window.setTimeout(()=>{
+      const savedMembership=localStorage.getItem("form.membership");
+      if(savedMembership){
+        try{
+          const parsed=JSON.parse(savedMembership) as MembershipSelection;
+          setMembership(parsed);
+          setPlan(parsed.plan);
+          if(parsed.billing)setBilling(parsed.billing);
+        }catch{localStorage.removeItem("form.membership");}
+      }
+    },0);
     if (!localStorage.getItem("formOnboarded")) window.setTimeout(() => setModal("onboarding"), 500);
   }, []);
 
@@ -118,8 +132,14 @@ export function GymApp() {
     setBusy(true);
     const membership = plan === "Pay per visit" ? { plan } : { plan, billing };
     const response = await fetch("/api/memberships", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(membership) });
-    setBusy(false); setModal(null);
-    notify(response.ok ? "Membership selected" : "Something went wrong", response.ok ? `${plan}${plan === "Pay per visit" ? "" : ` (${billing})`} is ready for secure payment.` : "Please try again.");
+    setBusy(false);
+    if(response.ok){
+      setMembership(membership);
+      localStorage.setItem("form.membership",JSON.stringify(membership));
+      setChangingMembership(false);
+      setModal(null);
+    }
+    notify(response.ok ? "Membership updated" : "Something went wrong", response.ok ? `${plan}${plan === "Pay per visit" ? "" : ` (${billing})`} is now active.` : "Please try again.");
   }
 
   const submitTrainerSlot = (date:string,hour:number,menuTitle:string) => traineeAction({action:"bookTrainerSlot",trainerId:traineeOperations?.trainee.trainerId??"trainer_maya",date,hour,menuTitle},"Trainer session booked",()=>{if(generatedWorkout?.title===menuTitle)navigate("progress");});
@@ -132,7 +152,7 @@ export function GymApp() {
     </aside>
 
     <main>
-      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => setModal("membership")}>Membership <span>Active</span></button><button className="outline-button" onClick={()=>void logout()}>Logout</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
+      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => {setChangingMembership(false);setModal("membership");}}>Membership <span>{membership?"Active":"None"}</span></button><button className="outline-button" onClick={()=>void logout()}>Logout</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
 
       {view === "home" && <section className="view active">
         <div className="page-heading home-heading"><div><p className="eyebrow">TRAINEE HOME</p><h1>Your progress at a glance, {firstName}.</h1><p>A concise summary of your current training progress.</p></div></div>
@@ -151,7 +171,7 @@ export function GymApp() {
 
     {modal && <div className="modal-backdrop open" onClick={()=>setModal(null)} />}
     {modal === "onboarding" && <OnboardingModal step={step} setStep={setStep} goals={goals} setGoals={setGoals} member={dashboard.member} busy={busy} onClose={()=>setModal(null)} onSubmit={submitProfile}/>}
-    {modal === "membership" && <MembershipModal billing={billing} setBilling={setBilling} plan={plan} setPlan={setPlan} busy={busy} onClose={()=>setModal(null)} onSubmit={submitMembership}/>}
+    {modal === "membership" && <MembershipModal billing={billing} setBilling={setBilling} plan={plan} setPlan={setPlan} currentMembership={membership} changing={changingMembership} setChanging={setChangingMembership} busy={busy} onClose={()=>{setChangingMembership(false);setModal(null);}} onSubmit={submitMembership}/>}
     {modal === "trainer" && <TrainerModal busy={busy} availability={traineeOperations?.trainerAvailability??[]} sessions={traineeOperations?.trainerSessions??[]} planMenus={bookingPlanMenus} initialSlot={bookingInitialSlot} onClose={()=>{setModal(null);setBookingInitialSlot((current)=>current?.menuTitle&&bookingPlanMenus.some((menu)=>menu.title===current.menuTitle)?{menuTitle:current.menuTitle}:null);}} onSubmit={submitTrainerSlot}/>}
     {modal === "checkin" && <CheckInModal busy={busy} onClose={()=>setModal(null)} onSubmit={(heightCm,weightKg)=>traineeAction({action:"checkIn",heightCm,weightKg},"Workout checked in",()=>startWorkout(true))}/>}
     {modal === "trainerRequest" && <TrainerRequestModal kind={traineeOperations?.trainee.trainerId?"change":"new"} busy={busy} onClose={()=>setModal(null)} onSubmit={(reason)=>traineeAction({action:"requestTrainer",kind:traineeOperations?.trainee.trainerId?"change":"new",reason},traineeOperations?.trainee.trainerId?"Trainer change requested":"Trainer requested")}/>}
@@ -211,7 +231,16 @@ function OnboardingModal({step,setStep,goals,setGoals,member,busy,onClose,onSubm
   </form></ModalFrame>;
 }
 
-function MembershipModal({billing,setBilling,plan,setPlan,busy,onClose,onSubmit}:{billing:BillingCycle;setBilling:(b:BillingCycle)=>void;plan:MembershipPlan;setPlan:(p:MembershipPlan)=>void;busy:boolean;onClose:()=>void;onSubmit:()=>void}) { const recurring:{name:Exclude<MembershipPlan,"Pay per visit">;copy:string;monthly:string;yearly:string}[]=[{name:"Unlimited",copy:"Gym access, plans & classes",monthly:"Rp 599k /mo",yearly:"Rp 5.75m /yr"},{name:"Unlimited + Coach",copy:"Includes 2 PT sessions / month",monthly:"Rp 1.25m /mo",yearly:"Rp 12m /yr"}];const selectBilling=(cycle:BillingCycle)=>{setBilling(cycle);if(plan==="Pay per visit")setPlan("Unlimited");};return <ModalFrame onClose={onClose} compact><p className="eyebrow">MEMBERSHIP</p><h2>Choose how you train.</h2><p>Select a recurring membership or purchase one gym visit.</p><div className="membership-option-label">RECURRING MEMBERSHIP</div><div className="billing-toggle"><button className={plan!=="Pay per visit"&&billing==="monthly"?"active":""} onClick={()=>selectBilling("monthly")}>Monthly</button><button className={plan!=="Pay per visit"&&billing==="yearly"?"active":""} onClick={()=>selectBilling("yearly")}>Yearly <span>Save 20%</span></button></div><div className="price-options">{recurring.map(option=><button className={plan===option.name?"selected":""} key={option.name} onClick={()=>setPlan(option.name)}><span><strong>{option.name}</strong><small>{option.copy}</small></span><b>{option[billing]}</b></button>)}</div><div className="membership-divider"><span>OR</span></div><button className={`one-time-membership ${plan==="Pay per visit"?"selected":""}`} onClick={()=>setPlan("Pay per visit")}><span><strong>Pay per visit</strong><small>One flexible gym visit · no recurring billing</small></span><b>Rp 85k <small>one time</small></b></button><button className="primary-button" onClick={onSubmit} disabled={busy}>{busy?"Saving…":"Continue to payment →"}</button></ModalFrame>; }
+function MembershipModal({billing,setBilling,plan,setPlan,currentMembership,changing,setChanging,busy,onClose,onSubmit}:{billing:BillingCycle;setBilling:(b:BillingCycle)=>void;plan:MembershipPlan;setPlan:(p:MembershipPlan)=>void;currentMembership:MembershipSelection|null;changing:boolean;setChanging:(value:boolean)=>void;busy:boolean;onClose:()=>void;onSubmit:()=>void}) {
+  const recurring:{name:Exclude<MembershipPlan,"Pay per visit">;copy:string;monthly:string;yearly:string}[]=[{name:"Unlimited",copy:"Gym access, plans & classes",monthly:"Rp 599k /mo",yearly:"Rp 5.75m /yr"},{name:"Unlimited + Coach",copy:"Includes 2 PT sessions / month",monthly:"Rp 1.25m /mo",yearly:"Rp 12m /yr"}];
+  const selectBilling=(cycle:BillingCycle)=>{setBilling(cycle);if(plan==="Pay per visit")setPlan("Unlimited");};
+  const showOptions=!currentMembership||changing;
+  const activeLabel=currentMembership?`${currentMembership.plan}${currentMembership.plan==="Pay per visit"?"":` · ${currentMembership.billing}`}`:"No active membership";
+  return <ModalFrame onClose={onClose} compact><p className="eyebrow">MEMBERSHIP</p><h2>{showOptions?"Choose how you train.":"Your membership."}</h2><p>{showOptions?"Select a recurring membership or purchase one gym visit. Payment is skipped for now and your membership changes immediately.":"You already have an active membership. Change it only when you want to switch plan."}</p>
+    {currentMembership&&!showOptions&&<div className="current-membership-card"><span>ACTIVE MEMBERSHIP</span><strong>{activeLabel}</strong><small>{currentMembership.plan==="Pay per visit"?"One flexible visit":"Recurring gym access"}</small><button className="primary-button" onClick={()=>setChanging(true)}>Change membership →</button></div>}
+    {showOptions&&<><div className="membership-option-label">RECURRING MEMBERSHIP</div><div className="billing-toggle"><button className={plan!=="Pay per visit"&&billing==="monthly"?"active":""} onClick={()=>selectBilling("monthly")}>Monthly</button><button className={plan!=="Pay per visit"&&billing==="yearly"?"active":""} onClick={()=>selectBilling("yearly")}>Yearly <span>Save 20%</span></button></div><div className="price-options">{recurring.map(option=><button className={plan===option.name?"selected":""} key={option.name} onClick={()=>setPlan(option.name)}><span><strong>{option.name}</strong><small>{option.copy}</small></span><b>{option[billing]}</b></button>)}</div><div className="membership-divider"><span>OR</span></div><button className={`one-time-membership ${plan==="Pay per visit"?"selected":""}`} onClick={()=>setPlan("Pay per visit")}><span><strong>Pay per visit</strong><small>One flexible gym visit · no recurring billing</small></span><b>Rp 85k <small>one time</small></b></button><button className="primary-button" onClick={onSubmit} disabled={busy}>{busy?"Saving…":"Continue payment →"}</button></>}
+  </ModalFrame>;
+}
 
 function TrainerModal({busy,availability,sessions,planMenus,initialSlot,onClose,onSubmit}:{busy:boolean;availability:AvailabilityDay[];sessions:PortalSession[];planMenus:ExerciseMenu[];initialSlot:BookingInitial|null;onClose:()=>void;onSubmit:(date:string,hour:number,menuTitle:string)=>void}) {
   const planTitles=planMenus.map((menu)=>menu.title);
