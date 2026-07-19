@@ -49,6 +49,15 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000). PostgreSQL is available on
 `localhost:5432` using the credentials in `.env.local`.
 
+Test login accounts are seeded by the migrations. Passwords are stored in the
+database as `scrypt` hashes, not plaintext.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Manager | `manager.test` | `ManagerTest!2026` |
+| Trainer | `trainer.test` | `TrainerTest!2026` |
+| Trainee | `trainee.test` | `TraineeTest!2026` |
+
 `infra:up` starts PostgreSQL, waits until it is healthy, and applies every pending
 migration in [`database`](database). Compose and Next.js share the settings in
 `.env.local`. Data is kept in a named Docker volume between restarts.
