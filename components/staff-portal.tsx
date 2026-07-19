@@ -30,6 +30,7 @@ export function StaffPortal({role}:{role:StaffRole}) {
   const [allocationFilter,setAllocationFilter] = useState<AllocationFilter>("all");
   const [availability,setAvailability] = useState<AvailabilityDay[]>([]);
   const [trainerPlans,setTrainerPlans] = useState<TrainerPlanData|null>(null);
+  const [loggingOut,setLoggingOut] = useState(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/v2/dashboard");
@@ -68,13 +69,17 @@ export function StaffPortal({role}:{role:StaffRole}) {
   const nav = role === "manager" ? managerNav : trainerNav;
   const trainerIdentity = data?.role==="trainer" ? data.trainer : null;
   const identity = role === "manager" ? {name:"Manager", initials:"MG", label:"Gym manager"} : {name:trainerIdentity?.name??"Trainer", initials:initials(trainerIdentity?.name??"Trainer"), label:"Personal trainer"};
-  const logout = async () => { await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); };
+  const logout = async () => {
+    setLoggingOut(true);
+    window.setTimeout(async()=>{await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login");},900);
+  };
 
-  return <div className="staff-shell">
+  return <div className={`staff-shell ${loggingOut?"logging-out":""}`}>
     <aside className="staff-sidebar"><Link className="brand" href="/"><span>F</span><strong>FORM</strong></Link><div className="portal-label">{role.toUpperCase()} PORTAL</div><nav>{nav.map(([id,icon,label])=><button key={id} className={view===id?"active":""} onClick={()=>{setView(id);if(id==="allocations")setAllocationFilter("all");setSelectedTrainee(null);}}><i>{icon}</i><span>{label}</span></button>)}</nav><div className="staff-profile"><span className="avatar">{identity.initials}</span><div><strong>{identity.name}</strong><small>{identity.label}</small></div></div></aside>
-    <main className="staff-main"><header className="staff-topbar"><div><span className="mobile-portal">FORM · {role.toUpperCase()}</span></div><div className="top-actions"><span className="session-pill">{role}</span><button className="outline-button" onClick={()=>void logout()}>Logout</button></div></header>
+    <main className="staff-main"><header className="staff-topbar"><div><span className="mobile-portal">FORM · {role.toUpperCase()}</span></div><div className="top-actions"><span className="session-pill">{role}</span><button className="outline-button" disabled={loggingOut} onClick={()=>void logout()}>{loggingOut?"Logging out…":"Logout"}</button></div></header>
       {!data ? <div className="portal-loading">Loading portal…</div> : role === "manager" && data.role === "manager" ? <ManagerViews data={data} view={view} onViewChange={setView} allocationFilter={allocationFilter} setAllocationFilter={setAllocationFilter} busy={busy} choices={trainerChoices} setChoices={setTrainerChoices} act={act}/> : data.role === "trainer" ? <TrainerViews data={data} view={view} availability={availability} setAvailability={setAvailability} setSelectedSession={setSelectedSession} selectedTrainee={selectedTrainee} setSelectedTrainee={setSelectedTrainee} act={act}/> : null}
     </main>
+    <nav className="staff-mobile-nav" aria-label={`${role} mobile navigation`}>{nav.map(([id,icon,label])=><button key={id} className={view===id?"active":""} onClick={()=>{setView(id);if(id==="allocations")setAllocationFilter("all");setSelectedTrainee(null);}}><span>{icon}</span>{label}</button>)}</nav>
     {selectedSession&&<SessionModal session={selectedSession} menu={trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.title===selectedSession.menuTitle)??trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.selectedMenuTitle===selectedSession.menuTitle)??null} onClose={()=>setSelectedSession(null)}/>} 
     {toast&&<div className="toast show"><span>✓</span><p><strong>{toast}</strong><small>The portal has been updated.</small></p></div>}
   </div>;
