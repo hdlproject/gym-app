@@ -30,23 +30,28 @@ export function StaffPortal({role}:{role:StaffRole}) {
   const [trainerPlans,setTrainerPlans] = useState<TrainerPlanData|null>(null);
 
   const refresh = useCallback(async () => {
-    const response = await fetch(`/api/v2/dashboard?role=${role}`);
-    const next = await response.json(); setData(next);
+    const response = await fetch("/api/v2/dashboard");
+    if(response.status===401||response.status===403){void redirectToActiveSession();return;}
+    const next = await response.json();
+    if(next.role!==role){void redirectToActiveSession();return;}
+    setData(next);
     if (next.role === "trainer") setAvailability(next.availability);
-    if (role === "trainer") fetch("/api/v3b/dashboard?role=trainer").then(response=>response.json()).then(setTrainerPlans).catch(()=>undefined);
+    if (role === "trainer") fetch("/api/v3b/dashboard").then(response=>response.json()).then(setTrainerPlans).catch(()=>undefined);
   },[role]);
   useEffect(() => {
     let cancelled=false;
-    fetch(`/api/v2/dashboard?role=${role}`).then(response=>response.json()).then(next=>{if(cancelled)return;setData(next);if(next.role==="trainer")setAvailability(next.availability);});
-    if(role==="trainer")fetch("/api/v3b/dashboard?role=trainer").then(response=>response.json()).then(next=>{if(!cancelled)setTrainerPlans(next);}).catch(()=>undefined);
+    fetch("/api/v2/dashboard").then(async response=>{if(response.status===401||response.status===403){void redirectToActiveSession();return null;}return response.json();}).then(next=>{if(cancelled||!next)return;if(next.role!==role){void redirectToActiveSession();return;}setData(next);if(next.role==="trainer")setAvailability(next.availability);});
+    if(role==="trainer")fetch("/api/v3b/dashboard").then(response=>response.json()).then(next=>{if(!cancelled)setTrainerPlans(next);}).catch(()=>undefined);
     return()=>{cancelled=true;};
   }, [role]);
   useEffect(() => {
     const timer=window.setInterval(()=>void refresh(),5000);
     const onFocus=()=>void refresh();
+    const onPageShow=()=>void refresh();
     window.addEventListener("focus",onFocus);
+    window.addEventListener("pageshow",onPageShow);
     document.addEventListener("visibilitychange",onFocus);
-    return()=>{window.clearInterval(timer);window.removeEventListener("focus",onFocus);document.removeEventListener("visibilitychange",onFocus);};
+    return()=>{window.clearInterval(timer);window.removeEventListener("focus",onFocus);window.removeEventListener("pageshow",onPageShow);document.removeEventListener("visibilitychange",onFocus);};
   },[refresh]);
   useEffect(() => { if (!toast) return; const timer=setTimeout(()=>setToast(null),2800); return()=>clearTimeout(timer); }, [toast]);
 
@@ -61,10 +66,11 @@ export function StaffPortal({role}:{role:StaffRole}) {
   const nav = role === "manager" ? managerNav : trainerNav;
   const trainerIdentity = data?.role==="trainer" ? data.trainer : null;
   const identity = role === "manager" ? {name:"Manager", initials:"MG", label:"Gym manager"} : {name:trainerIdentity?.name??"Trainer", initials:initials(trainerIdentity?.name??"Trainer"), label:"Personal trainer"};
+  const logout = async () => { await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); };
 
   return <div className="staff-shell">
     <aside className="staff-sidebar"><Link className="brand" href="/"><span>F</span><strong>FORM</strong></Link><div className="portal-label">{role.toUpperCase()} PORTAL</div><nav>{nav.map(([id,icon,label])=><button key={id} className={view===id?"active":""} onClick={()=>{setView(id);setSelectedTrainee(null);}}><i>{icon}</i><span>{label}</span></button>)}</nav><div className="staff-profile"><span className="avatar">{identity.initials}</span><div><strong>{identity.name}</strong><small>{identity.label}</small></div></div></aside>
-    <main className="staff-main"><header className="staff-topbar"><div><span className="mobile-portal">FORM · {role.toUpperCase()}</span></div><div className="role-switch"><Link href="/">Trainee</Link><Link className={role==="trainer"?"active":""} href="/trainer">Trainer</Link><Link className={role==="manager"?"active":""} href="/manager">Manager</Link></div></header>
+    <main className="staff-main"><header className="staff-topbar"><div><span className="mobile-portal">FORM · {role.toUpperCase()}</span></div><div className="top-actions"><span className="session-pill">{role}</span><button className="outline-button" onClick={()=>void logout()}>Logout</button></div></header>
       {!data ? <div className="portal-loading">Loading portal…</div> : role === "manager" && data.role === "manager" ? <ManagerViews data={data} view={view} busy={busy} choices={trainerChoices} setChoices={setTrainerChoices} act={act}/> : data.role === "trainer" ? <TrainerViews data={data} view={view} availability={availability} setAvailability={setAvailability} setSelectedSession={setSelectedSession} selectedTrainee={selectedTrainee} setSelectedTrainee={setSelectedTrainee} act={act}/> : null}
     </main>
     {selectedSession&&<SessionModal session={selectedSession} menu={trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.title===selectedSession.menuTitle)??trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.selectedMenuTitle===selectedSession.menuTitle)??null} onClose={()=>setSelectedSession(null)}/>} 
@@ -106,5 +112,6 @@ function todayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakar
 function dateEyebrow(value:string){return new Date(`${value}T00:00:00+07:00`).toLocaleDateString("en-US",{timeZone:"Asia/Jakarta",weekday:"long",month:"short",day:"numeric"}).toUpperCase();}
 function formatLoad(load:{method:"kilograms"|"rpe"|"bodyweight";valueKg:number|null;targetRpe:number|null}){if(load.method==="kilograms")return `${load.valueKg} kg`;if(load.method==="bodyweight")return "Body weight";return `RPE ${load.targetRpe}`;}
 function initials(name:string){return name.split(" ").map((part)=>part[0]).join("").slice(0,2).toUpperCase();}
+async function redirectToActiveSession(){const response=await fetch("/api/auth/session").catch(()=>null);if(!response?.ok){window.location.assign("/login");return;}const payload=await response.json() as {session?:{role:"manager"|"trainer"|"trainee"}};window.location.assign(payload.session?.role==="manager"?"/manager":payload.session?.role==="trainer"?"/trainer":"/");}
 function relative(value:string){const date=new Date(value);const today=new Date(`${todayKey()}T00:00:00+07:00`);const target=new Date(`${value.slice(0,10)}T00:00:00+07:00`);const days=Math.round((today.getTime()-target.getTime())/86400000);if(days===0)return "Today";if(days===1)return "Yesterday";if(days>1&&days<7)return `${days} days ago`;return date.toLocaleDateString("en-US",{month:"short",day:"numeric"});}
 function capitalize(value:string){return value[0].toUpperCase()+value.slice(1);}

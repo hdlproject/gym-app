@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import type { BillingCycle, DashboardData, Goal, MembershipPlan } from "@/lib/domain";
 import type { ActiveCheckIn, AllocationRequest, AvailabilityDay, CheckInRecord, PortalSession, PortalTrainee } from "@/lib/v2/domain";
@@ -44,14 +43,16 @@ export function GymApp() {
 
   useEffect(() => {
     fetch("/api/dashboard").then((r) => r.ok ? r.json() : Promise.reject()).then(setDashboard).catch(() => undefined);
-    fetch("/api/v2/dashboard?role=trainee").then((r)=>r.json()).then(setTraineeOperations).catch(()=>undefined);
-    fetch("/api/v3b/dashboard?role=trainee").then((r)=>r.json()).then(setTraineePlanSnapshot).catch(()=>undefined);
+    fetch("/api/v2/dashboard").then(async (r)=>r.status===401||r.status===403?redirectToActiveSession():r.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);
+    fetch("/api/v3b/dashboard").then((r)=>r.json()).then(setTraineePlanSnapshot).catch(()=>undefined);
     if (!localStorage.getItem("formOnboarded")) window.setTimeout(() => setModal("onboarding"), 500);
   }, []);
 
   useEffect(()=>{
-    const timer=window.setInterval(()=>{fetch("/api/v2/dashboard?role=trainee").then((response)=>response.json()).then(setTraineeOperations).catch(()=>undefined);fetch("/api/v3b/dashboard?role=trainee").then((response)=>response.json()).then(setTraineePlanSnapshot).catch(()=>undefined);},5000);
-    return()=>window.clearInterval(timer);
+    const refresh=()=>{fetch("/api/v2/dashboard").then(async (response)=>response.status===401||response.status===403?redirectToActiveSession():response.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);fetch("/api/v3b/dashboard").then((response)=>response.json()).then(setTraineePlanSnapshot).catch(()=>undefined);};
+    const timer=window.setInterval(refresh,5000);
+    window.addEventListener("pageshow",refresh);
+    return()=>{window.clearInterval(timer);window.removeEventListener("pageshow",refresh);};
   },[]);
 
   useEffect(() => {
@@ -91,11 +92,12 @@ export function GymApp() {
   const scheduleMonthLabel = new Date(`${(traineeCalendarAvailability[0]?.date??todayKey()).slice(0,7)}-01T00:00:00`).toLocaleDateString("en-US",{month:"long",year:"numeric"}).toUpperCase();
   const notify = (title: string, message: string) => setToast({ title, message });
   const navigate = (next: View) => { setView(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const logout = async () => { await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); };
   const workoutProgressKey = traineeOperations?.activeCheckIn ? `form.workout.${traineeOperations.activeCheckIn.id}.exerciseIndex` : null;
   const startWorkout = (reset=false) => { const savedIndex=workoutProgressKey&&!reset?Number(localStorage.getItem(workoutProgressKey)):0;setExerciseIndex(Number.isFinite(savedIndex)?Math.min(Math.max(savedIndex,0),Math.max(workoutExercises.length-1,0)):0);setWorkoutOpen(true); };
   const saveWorkoutProgress = (nextIndex:number) => { if(workoutProgressKey)localStorage.setItem(workoutProgressKey,String(nextIndex)); };
   const clearWorkoutProgress = () => { if(workoutProgressKey)localStorage.removeItem(workoutProgressKey); };
-  const refreshTraineeOperations = () => fetch("/api/v2/dashboard?role=trainee").then(r=>r.json()).then(setTraineeOperations);
+  const refreshTraineeOperations = () => fetch("/api/v2/dashboard").then(r=>r.json()).then(setTraineeOperations);
   const traineeAction = async (body:Record<string,unknown>,success:string,afterSuccess?:()=>void) => { setBusy(true); const response=await fetch("/api/v2/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); setBusy(false); if(response.ok){await refreshTraineeOperations();setModal(null);setBookingInitialSlot(null);notify(success,"Your trainee record has been updated.");afterSuccess?.();}else notify("Couldn’t complete action","Please review the details and try again."); };
 
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
@@ -130,7 +132,7 @@ export function GymApp() {
     </aside>
 
     <main>
-      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><div className="role-switch trainee-role-switch"><Link className="active" href="/">Trainee</Link><Link href="/trainer">Trainer</Link><Link href="/manager">Manager</Link></div><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => setModal("membership")}>Membership <span>Active</span></button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
+      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => setModal("membership")}>Membership <span>Active</span></button><button className="outline-button" onClick={()=>void logout()}>Logout</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
 
       {view === "home" && <section className="view active">
         <div className="page-heading home-heading"><div><p className="eyebrow">TRAINEE HOME</p><h1>Your progress at a glance, {firstName}.</h1><p>A concise summary of your current training progress.</p></div></div>
@@ -236,6 +238,7 @@ function TrainerRequestModal({kind,busy,onClose,onSubmit}:{kind:"new"|"change";b
 
 function exerciseImage(exerciseId:string){if(exerciseId.includes("squat")||exerciseId.includes("deadlift"))return "/exercises/barbell-squat.png";if(exerciseId.includes("pulldown")||exerciseId.includes("row"))return "/exercises/lat-pulldown.png";return "/exercises/incline-walk.png";}
 function todayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+async function redirectToActiveSession(){const response=await fetch("/api/auth/session").catch(()=>null);if(!response?.ok){window.location.assign("/login");return null;}const payload=await response.json() as {session?:{role:"manager"|"trainer"|"trainee"}};window.location.assign(payload.session?.role==="manager"?"/manager":payload.session?.role==="trainer"?"/trainer":"/");return null;}
 function daysBetween(value:string){const today=new Date(`${todayKey()}T00:00:00+07:00`);const target=new Date(`${value.slice(0,10)}T00:00:00+07:00`);return Math.max(0,Math.round((today.getTime()-target.getTime())/86400000));}
 function formatTrainingTime(minutes:number){if(minutes<=0)return "0m";const hours=Math.floor(minutes/60);const remainder=minutes%60;if(!hours)return `${remainder}m`;return remainder?`${hours}h ${remainder}m`:`${hours}h`;}
 function menuImage(menu:ExerciseMenu){const first=menu.exercises[0]?.exerciseId;return exerciseCatalog.find((exercise)=>exercise.id===first)?.imagePath??"/exercises/goblet-squat.png";}

@@ -1,3 +1,4 @@
 import { StaffPortal } from "@/components/staff-portal";
+import { requirePageRole } from "@/lib/auth/page";
 
-export default function ManagerPage() { return <StaffPortal role="manager" />; }
+export default async function ManagerPage() { await requirePageRole("manager"); return <StaffPortal role="manager" />; }
