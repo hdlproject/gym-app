@@ -73,6 +73,7 @@ export interface ActiveCheckIn {
   weightKg: number;
   checkedInAt: string;
   workoutFinishedAt: string | null;
+  exerciseIndex?: number;
 }
 
 export interface CheckInRecord {

@@ -7,5 +7,5 @@ export async function GET(request:Request){
   if(result.error)return result.error;
   const role=result.session.role;
   if(role!=="trainer"&&role!=="trainee")return NextResponse.json({error:"Forbidden for this role"},{status:403});
-  return NextResponse.json(v3bRepository.dashboard(role));
+  return NextResponse.json(await v3bRepository.dashboard(role));
 }

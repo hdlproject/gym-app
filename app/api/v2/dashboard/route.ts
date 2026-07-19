@@ -5,5 +5,5 @@ import { requireRequestRole } from "@/lib/auth/api";
 export async function GET(request: Request) {
   const result=requireRequestRole(request,["manager","trainer","trainee"]);
   if(result.error)return result.error;
-  return NextResponse.json(v2Repository.dashboard(result.session.role));
+  return NextResponse.json(await v2Repository.dashboard(result.session.role));
 }

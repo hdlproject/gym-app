@@ -43,23 +43,13 @@ export function GymApp() {
   const [bookingInitialSlot,setBookingInitialSlot] = useState<BookingInitial|null>(null);
   const [generatedWorkout,setGeneratedWorkout] = useState<ExerciseMenu|null>(null);
   const [traineePlanSnapshot,setTraineePlanSnapshot] = useState<TraineePlanSnapshot|null>(null);
+  const [loggingOut,setLoggingOut] = useState(false);
 
   useEffect(() => {
     fetch("/api/dashboard").then((r) => r.ok ? r.json() : Promise.reject()).then(setDashboard).catch(() => undefined);
     fetch("/api/v2/dashboard").then(async (r)=>r.status===401||r.status===403?redirectToActiveSession():r.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);
     fetch("/api/v3b/dashboard").then((r)=>r.json()).then(setTraineePlanSnapshot).catch(()=>undefined);
-    window.setTimeout(()=>{
-      const savedMembership=localStorage.getItem("form.membership");
-      if(savedMembership){
-        try{
-          const parsed=JSON.parse(savedMembership) as MembershipSelection;
-          setMembership(parsed);
-          setPlan(parsed.plan);
-          if(parsed.billing)setBilling(parsed.billing);
-        }catch{localStorage.removeItem("form.membership");}
-      }
-    },0);
-    if (!localStorage.getItem("formOnboarded")) window.setTimeout(() => setModal("onboarding"), 500);
+    fetch("/api/memberships").then((r)=>r.ok?r.json():null).then((next:MembershipSelection|null)=>{if(!next)return;setMembership(next);setPlan(next.plan);if(next.billing)setBilling(next.billing);}).catch(()=>undefined);
   }, []);
 
   useEffect(()=>{
@@ -106,11 +96,13 @@ export function GymApp() {
   const scheduleMonthLabel = new Date(`${(traineeCalendarAvailability[0]?.date??todayKey()).slice(0,7)}-01T00:00:00`).toLocaleDateString("en-US",{month:"long",year:"numeric"}).toUpperCase();
   const notify = (title: string, message: string) => setToast({ title, message });
   const navigate = (next: View) => { setView(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const logout = async () => { await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); };
-  const workoutProgressKey = traineeOperations?.activeCheckIn ? `form.workout.${traineeOperations.activeCheckIn.id}.exerciseIndex` : null;
-  const startWorkout = (reset=false) => { const savedIndex=workoutProgressKey&&!reset?Number(localStorage.getItem(workoutProgressKey)):0;setExerciseIndex(Number.isFinite(savedIndex)?Math.min(Math.max(savedIndex,0),Math.max(workoutExercises.length-1,0)):0);setWorkoutOpen(true); };
-  const saveWorkoutProgress = (nextIndex:number) => { if(workoutProgressKey)localStorage.setItem(workoutProgressKey,String(nextIndex)); };
-  const clearWorkoutProgress = () => { if(workoutProgressKey)localStorage.removeItem(workoutProgressKey); };
+  const logout = async () => {
+    setLoggingOut(true);
+    window.setTimeout(async()=>{await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login");},900);
+  };
+  const startWorkout = (reset=false) => { const savedIndex=reset?0:traineeOperations?.activeCheckIn?.exerciseIndex??0;setExerciseIndex(Math.min(Math.max(savedIndex,0),Math.max(workoutExercises.length-1,0)));setWorkoutOpen(true); };
+  const saveWorkoutProgress = (nextIndex:number) => { void fetch("/api/v2/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"saveWorkoutProgress",exerciseIndex:nextIndex})}).then(()=>refreshTraineeOperations()).catch(()=>undefined); };
+  const clearWorkoutProgress = () => undefined;
   const refreshTraineeOperations = () => fetch("/api/v2/dashboard").then(r=>r.json()).then(setTraineeOperations);
   const traineeAction = async (body:Record<string,unknown>,success:string,afterSuccess?:()=>void) => { setBusy(true); const response=await fetch("/api/v2/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); setBusy(false); if(response.ok){await refreshTraineeOperations();setModal(null);setBookingInitialSlot(null);notify(success,"Your trainee record has been updated.");afterSuccess?.();}else notify("Couldn’t complete action","Please review the details and try again."); };
 
@@ -124,7 +116,7 @@ export function GymApp() {
     await response.json();
     const personalized = await fetch("/api/dashboard").then((result) => result.json());
     setDashboard(personalized);
-    localStorage.setItem("formOnboarded", "true"); setModal(null);
+    setModal(null);
     notify("Your plan is ready", `Your ${goals.join(" + ").toLowerCase()} schedule is now personalized.`);
   }
 
@@ -135,7 +127,6 @@ export function GymApp() {
     setBusy(false);
     if(response.ok){
       setMembership(membership);
-      localStorage.setItem("form.membership",JSON.stringify(membership));
       setChangingMembership(false);
       setModal(null);
     }
@@ -144,7 +135,7 @@ export function GymApp() {
 
   const submitTrainerSlot = (date:string,hour:number,menuTitle:string) => traineeAction({action:"bookTrainerSlot",trainerId:traineeOperations?.trainee.trainerId??"trainer_maya",date,hour,menuTitle},"Trainer session booked",()=>{if(generatedWorkout?.title===menuTitle)navigate("progress");});
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${loggingOut?"logging-out":""}`}>
     <aside className="sidebar" aria-label="Primary navigation">
       <button className="brand" onClick={() => navigate("home")} aria-label="Form home"><span>F</span><strong>FORM</strong></button>
       <nav className="side-nav">{navItems.map((item) => <button key={item.id} className={`nav-item ${view === item.id ? "active" : ""}`} onClick={() => navigate(item.id)}><span className="icon">{item.icon}</span><span>{item.label}</span></button>)}</nav>
@@ -152,7 +143,7 @@ export function GymApp() {
     </aside>
 
     <main>
-      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => {setChangingMembership(false);setModal("membership");}}>Membership <span>{membership?"Active":"None"}</span></button><button className="outline-button" onClick={()=>void logout()}>Logout</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
+      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => {setChangingMembership(false);setModal("membership");}}>Membership <span>{membership?"Active":"None"}</span></button><button className="outline-button" disabled={loggingOut} onClick={()=>void logout()}>{loggingOut?"Logging out…":"Logout"}</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
 
       {view === "home" && <section className="view active">
         <div className="page-heading home-heading"><div><p className="eyebrow">TRAINEE HOME</p><h1>Your progress at a glance, {firstName}.</h1><p>A concise summary of your current training progress.</p></div></div>

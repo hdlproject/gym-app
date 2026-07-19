@@ -1,26 +1,35 @@
+import { readAppState, writeAppState } from "../data/app-state.ts";
 import type { V2Action } from "./validation";
 import type { V2State } from "./domain";
 import { v2Seed } from "./seed.ts";
 
-declare global {
-  var __formV2State: V2State | undefined;
+const V2_STATE_KEY = "v2";
+
+async function getState() {
+  const state = await readAppState<V2State>(V2_STATE_KEY, v2Seed);
+  state.checkInHistory ??= structuredClone(v2Seed.checkInHistory);
+  state.activeCheckIn ??= null;
+  state.sessions = state.sessions.filter((session) => !(session.id === "session_4" && session.traineeId === "member_demo" && session.startsAt === "2026-07-18T10:00:00+07:00"));
+  const changed = ensureDateAvailability(state, todayKey());
+  if (changed) await saveState(state);
+  return state;
 }
 
-const state = globalThis.__formV2State ?? structuredClone(v2Seed);
-if (process.env.NODE_ENV !== "production") globalThis.__formV2State = state;
-state.checkInHistory ??= structuredClone(v2Seed.checkInHistory);
-state.sessions = state.sessions.filter((session) => !(session.id === "session_4" && session.traineeId === "member_demo" && session.startsAt === "2026-07-18T10:00:00+07:00"));
-ensureDateAvailability(todayKey());
+async function saveState(state: V2State) {
+  return writeAppState(V2_STATE_KEY, state);
+}
 
 export const v2Repository = {
-  dashboard(role: "manager" | "trainer" | "trainee") {
+  async dashboard(role: "manager" | "trainer" | "trainee") {
+    const state = await getState();
     if (role === "manager") return { role, registrations: state.registrations, allocationRequests: state.allocationRequests, trainers: state.trainers, summary: { pendingTrainers: state.registrations.filter((item) => item.role === "trainer" && item.status === "pending").length, pendingTrainees: state.registrations.filter((item) => item.role === "trainee" && item.status === "pending").length, unallocatedTrainees: state.trainees.filter((item) => !item.trainerId).length, newAllocations: state.allocationRequests.filter((item) => item.kind === "new" && item.status === "pending").length, changeRequests: state.allocationRequests.filter((item) => item.kind === "change" && item.status === "pending").length } };
     if (role === "trainer") return { role, trainer: state.trainers[0], sessions: state.sessions.filter((item) => item.trainerId === "trainer_maya"), trainees: state.trainees.filter((item) => item.trainerId === "trainer_maya"), availability: state.availability, activeCheckIn:state.activeCheckIn, checkInHistory:state.checkInHistory };
     const trainee = state.trainees.find((item) => item.id === "member_demo")!;
     return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, checkInHistory:state.checkInHistory.filter((item)=>item.traineeId===trainee.id), pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
   },
 
-  act(input: V2Action) {
+  async act(input: V2Action) {
+    const state = await getState();
     if (input.action === "reviewRegistration") {
       const registration = state.registrations.find((item) => item.id === input.id);
       if (!registration) throw new Error("Registration not found");
@@ -67,7 +76,7 @@ export const v2Repository = {
       if(!session)throw new Error("Book a trainer session before checking in");
       const checkedInAt=new Date().toISOString();
       const id=crypto.randomUUID();
-      state.activeCheckIn = { id, traineeId: "member_demo", sessionId:session.id, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt, workoutFinishedAt:null };
+      state.activeCheckIn = { id, traineeId: "member_demo", sessionId:session.id, heightCm: input.heightCm, weightKg: input.weightKg, checkedInAt, workoutFinishedAt:null, exerciseIndex:0 };
       state.checkInHistory.push({ id, traineeId:"member_demo", sessionId:session.id, heightCm:input.heightCm, weightKg:input.weightKg, checkedInAt });
       const trainee=state.trainees.find((item)=>item.id==="member_demo");
       if(trainee){trainee.trend=Number((input.weightKg-trainee.weightKg).toFixed(1));trainee.weightKg=input.weightKg;}
@@ -76,9 +85,15 @@ export const v2Repository = {
       if(!state.activeCheckIn)throw new Error("No workout is checked in");
       state.activeCheckIn.workoutFinishedAt=new Date().toISOString();
     }
-    return structuredClone(state);
+    if (input.action === "saveWorkoutProgress") {
+      if(!state.activeCheckIn)throw new Error("No workout is checked in");
+      state.activeCheckIn.exerciseIndex=input.exerciseIndex;
+    }
+    return saveState(state);
   },
-  completeSessionFromPerformance(traineeId:string,sessionId:string){
+
+  async completeSessionFromPerformance(traineeId:string,sessionId:string){
+    const state = await getState();
     const active=state.activeCheckIn;
     if(!active||active.traineeId!==traineeId||active.sessionId!==sessionId)return false;
     if(!active.workoutFinishedAt)throw new Error("The trainee has not finished the workout");
@@ -89,14 +104,17 @@ export const v2Repository = {
       if(trainee){trainee.completedSessions+=1;trainee.lastSessionAt=new Date().toISOString();}
     }
     state.activeCheckIn=null;
+    await saveState(state);
     return true;
   },
 };
 
-function ensureDateAvailability(date:string){
-  if(!date.startsWith("2026-07")) return;
-  if(!state.availability.some((day)=>day.date===date)) state.availability.push({date,availableHours:[8,9,10,11,12,13,14]});
+function ensureDateAvailability(state: V2State, date:string){
+  if(!date.startsWith("2026-07")) return false;
+  if(state.availability.some((day)=>day.date===date)) return false;
+  state.availability.push({date,availableHours:[8,9,10,11,12,13,14]});
   state.availability.sort((a,b)=>a.date.localeCompare(b.date));
+  return true;
 }
 
 function todayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
