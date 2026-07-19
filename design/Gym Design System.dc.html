@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  a { color: #d4ff3f; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: #d4ff3f; color: #0a0b0d; }
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  @keyframes ring { to { transform: rotate(360deg); } }
+  @keyframes pulseDot { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+  image-slot { display:block; }
+</style>
+<script src="./image-slot.js"></script>
+</helmet>
+<div style="background:#0a0b0d; color:#f4f5f2; font-family:'Space Grotesk',system-ui,sans-serif; min-height:100vh; padding:0 0 120px;">
+
+  <!-- ===== HEADER ===== -->
+  <div style="max-width:1180px; margin:0 auto; padding:64px 40px 0;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:26px;">
+      <div style="width:38px; height:38px; border-radius:11px; background:#d4ff3f; color:#0a0b0d; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; font-family:'Barlow Semi Condensed';">V</div>
+      <span style="font-size:13px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:#8a8d84;">Voltage — Gym App Design System</span>
+    </div>
+    <h1 style="font-size:56px; line-height:1.02; letter-spacing:-.02em; margin:0 0 16px; font-weight:700;">Bold, kinetic, built for daily reps.</h1>
+    <p style="font-size:17px; line-height:1.6; color:#b6b8b0; max-width:680px; margin:0 0 8px;">A responsive anchor for the gym app — dark-first with a full light theme, high-contrast electric-lime actions, and condensed athletic numerals. Every value below is a token ready to drop into code. Works portrait and landscape, mobile to desktop.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:22px;">
+      <a href="#foundations" style="font-size:13px; font-weight:600; padding:9px 15px; border-radius:999px; border:1px solid #23262b; color:#f4f5f2;">Foundations</a>
+      <a href="#components" style="font-size:13px; font-weight:600; padding:9px 15px; border-radius:999px; border:1px solid #23262b; color:#f4f5f2;">Components</a>
+      <a href="#screens" style="font-size:13px; font-weight:600; padding:9px 15px; border-radius:999px; border:1px solid #23262b; color:#f4f5f2;">Screens</a>
+      <a href="#states" style="font-size:13px; font-weight:600; padding:9px 15px; border-radius:999px; border:1px solid #23262b; color:#f4f5f2;">States</a>
+    </div>
+  </div>
+
+  <!-- ===== FOUNDATIONS ===== -->
+  <div id="foundations" style="max-width:1180px; margin:96px auto 0; padding:0 40px;">
+    <div style="font-size:12px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:#d4ff3f; margin-bottom:8px;">01 — Foundations</div>
+    <h2 style="font-size:34px; letter-spacing:-.01em; margin:0 0 6px; font-weight:700;">Tokens</h2>
+    <p style="font-size:15px; color:#8a8d84; margin:0 0 40px;">Name → value. Same semantic names resolve in both themes so components stay theme-agnostic.</p>
+
+    <!-- color: dark -->
+    <div style="font-size:13px; font-weight:700; color:#b6b8b0; margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:#0a0b0d;border:1px solid #3a3d42;"></span> Dark theme (default)</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:34px;">
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#0a0b0d;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">bg</div><div style="color:#8a8d84;">#0A0B0D</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#14161a;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">surface</div><div style="color:#8a8d84;">#14161A</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#1c1f24;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">surface-2</div><div style="color:#8a8d84;">#1C1F24</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#23262b;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">border</div><div style="color:#8a8d84;">#23262B</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#d4ff3f;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">accent</div><div style="color:#8a8d84;">#D4FF3F</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#f4f5f2;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">text</div><div style="color:#8a8d84;">#F4F5F2</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#8a8d84;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">text-muted</div><div style="color:#8a8d84;">#8A8D84</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#ff5a47;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">danger</div><div style="color:#8a8d84;">#FF5A47</div></div></div>
+    </div>
+
+    <!-- color: light -->
+    <div style="font-size:13px; font-weight:700; color:#b6b8b0; margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:#f4f5f2;"></span> Light theme</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:44px;">
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#f4f5f2;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">bg</div><div style="color:#8a8d84;">#F4F5F2</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#ffffff;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">surface</div><div style="color:#8a8d84;">#FFFFFF</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#eceee8;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">surface-2</div><div style="color:#8a8d84;">#ECEEE8</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#e2e4dc;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">border</div><div style="color:#8a8d84;">#E2E4DC</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#c6f000;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">accent</div><div style="color:#8a8d84;">#C6F000</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#0a0b0d;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">text</div><div style="color:#8a8d84;">#0A0B0D</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#5c5f57;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">text-muted</div><div style="color:#8a8d84;">#5C5F57</div></div></div>
+      <div style="border:1px solid #23262b; border-radius:14px; overflow:hidden;"><div style="height:64px; background:#e23c2c;"></div><div style="padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11px;"><div style="color:#f4f5f2;">danger</div><div style="color:#8a8d84;">#E23C2C</div></div></div>
+    </div>
+
+    <!-- type + spacing + radius -->
+    <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:20px;">
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Type scale</div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:10px 0; border-bottom:1px solid #23262b;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#8a8d84;width:96px;">display / 56</span><span style="font-size:34px; font-weight:700; letter-spacing:-.02em;">Push Day</span></div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:10px 0; border-bottom:1px solid #23262b;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#8a8d84;width:96px;">h1 / 34</span><span style="font-size:26px; font-weight:700;">Hypertrophy Block</span></div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:10px 0; border-bottom:1px solid #23262b;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#8a8d84;width:96px;">body / 15</span><span style="font-size:15px; color:#b6b8b0;">6 exercises · 48 min · Push A</span></div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:10px 0; border-bottom:1px solid #23262b;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#8a8d84;width:96px;">label / 12</span><span style="font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; color:#8a8d84;">This week</span></div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:10px 0;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#8a8d84;width:96px;">metric</span><span style="font-family:'Barlow Semi Condensed'; font-size:44px; font-weight:700; line-height:.8;">12.4k</span></div>
+        <div style="font-size:13px; color:#8a8d84; margin-top:18px; line-height:1.6;"><b style="color:#f4f5f2;">Space Grotesk</b> for UI & headings. <b style="color:#f4f5f2;">Barlow Semi Condensed</b> for large metrics/timers. <b style="color:#f4f5f2;">JetBrains Mono</b> for data labels.</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+          <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:18px;">Spacing · 4px base</div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <div style="text-align:center;"><div style="width:4px;height:4px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">1</span></div>
+            <div style="text-align:center;"><div style="width:8px;height:8px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">2</span></div>
+            <div style="text-align:center;"><div style="width:12px;height:12px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">3</span></div>
+            <div style="text-align:center;"><div style="width:16px;height:16px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">4</span></div>
+            <div style="text-align:center;"><div style="width:24px;height:24px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">6</span></div>
+            <div style="text-align:center;"><div style="width:32px;height:32px;background:#d4ff3f;margin:0 auto 6px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">8</span></div>
+          </div>
+          <div style="font-family:'JetBrains Mono'; font-size:11px; color:#8a8d84; margin-top:14px;">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</div>
+        </div>
+        <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+          <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:18px;">Radius</div>
+          <div style="display:flex; gap:12px; align-items:flex-end;">
+            <div style="text-align:center;"><div style="width:44px;height:44px;background:#1c1f24;border:1px solid #23262b;border-radius:12px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">12</span></div>
+            <div style="text-align:center;"><div style="width:44px;height:44px;background:#1c1f24;border:1px solid #23262b;border-radius:16px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">16</span></div>
+            <div style="text-align:center;"><div style="width:44px;height:44px;background:#1c1f24;border:1px solid #23262b;border-radius:20px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">20</span></div>
+            <div style="text-align:center;"><div style="width:44px;height:44px;background:#1c1f24;border:1px solid #23262b;border-radius:24px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">24</span></div>
+            <div style="text-align:center;"><div style="width:44px;height:44px;background:#1c1f24;border:1px solid #23262b;border-radius:999px;"></div><span style="font-family:'JetBrains Mono';font-size:9px;color:#8a8d84;">pill</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COMPONENTS ===== -->
+  <div id="components" style="max-width:1180px; margin:104px auto 0; padding:0 40px;">
+    <div style="font-size:12px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:#d4ff3f; margin-bottom:8px;">02 — Components</div>
+    <h2 style="font-size:34px; letter-spacing:-.01em; margin:0 0 6px; font-weight:700;">Core library</h2>
+    <p style="font-size:15px; color:#8a8d84; margin:0 0 40px;">Buttons, inputs, cards, chips, metrics and navigation. Radii, spacing and states are consistent so Claude Code can reuse them anywhere.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+      <!-- buttons -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Buttons</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+          <span style="background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:15px; padding:13px 22px; border-radius:14px;">Continue workout</span>
+          <span style="background:#1c1f24; color:#f4f5f2; font-weight:700; font-size:15px; padding:13px 22px; border-radius:14px; border:1px solid #23262b;">Secondary</span>
+          <span style="color:#d4ff3f; font-weight:700; font-size:15px; padding:13px 8px;">Ghost</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <span style="background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:13px; padding:9px 16px; border-radius:11px;">Small</span>
+          <span style="background:#ff5a47; color:#0a0b0d; font-weight:700; font-size:13px; padding:9px 16px; border-radius:11px;">Danger</span>
+          <span style="background:#1c1f24; color:#5c5f57; font-weight:700; font-size:13px; padding:9px 16px; border-radius:11px; border:1px solid #23262b;">Disabled</span>
+          <span style="background:#d4ff3f99; color:#0a0b0d; font-weight:700; font-size:13px; padding:9px 16px; border-radius:11px; display:inline-flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;border:2px solid #0a0b0d;border-top-color:transparent;border-radius:50%;display:inline-block;animation:ring .7s linear infinite;"></span>Saving</span>
+          <span style="width:46px; height:46px; border-radius:14px; background:#d4ff3f; color:#0a0b0d; display:inline-flex; align-items:center; justify-content:center; font-size:24px; font-weight:700;">+</span>
+        </div>
+      </div>
+
+      <!-- inputs -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Inputs</div>
+        <div style="display:flex; align-items:center; gap:10px; background:#0a0b0d; border:1px solid #23262b; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+          <span style="color:#5c5f57;">⌕</span><span style="color:#5c5f57; font-size:14px;">Search exercises</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; background:#0a0b0d; border:1px solid #d4ff3f; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+          <span style="color:#f4f5f2; font-size:14px;">Bench Press</span><span style="width:2px; height:16px; background:#d4ff3f; animation:pulseDot 1s steps(2) infinite; margin-left:auto;"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; background:#0a0b0d; border:1px solid #23262b; border-radius:12px; overflow:hidden;">
+            <span style="width:40px; height:44px; display:flex; align-items:center; justify-content:center; color:#8a8d84; font-size:20px; border-right:1px solid #23262b;">–</span>
+            <span style="width:52px; text-align:center; font-family:'Barlow Semi Condensed'; font-size:22px; font-weight:700;">60</span>
+            <span style="width:40px; height:44px; display:flex; align-items:center; justify-content:center; color:#d4ff3f; font-size:20px; border-left:1px solid #23262b;">+</span>
+          </div>
+          <span style="font-size:12px; color:#8a8d84;">kg · stepper</span>
+          <div style="margin-left:auto; width:46px; height:26px; border-radius:999px; background:#d4ff3f; position:relative;"><span style="position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#0a0b0d;"></span></div>
+        </div>
+        <div style="display:inline-flex; background:#0a0b0d; border:1px solid #23262b; border-radius:12px; padding:4px;">
+          <span style="font-size:13px; font-weight:600; padding:7px 14px; border-radius:9px; background:#d4ff3f; color:#0a0b0d;">kg</span>
+          <span style="font-size:13px; font-weight:600; padding:7px 14px; border-radius:9px; color:#8a8d84;">lb</span>
+        </div>
+      </div>
+
+      <!-- chips + card -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Chips & tags</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+          <span style="font-size:12px; font-weight:700; padding:7px 13px; border-radius:999px; background:#d4ff3f; color:#0a0b0d;">Push</span>
+          <span style="font-size:12px; font-weight:600; padding:7px 13px; border-radius:999px; background:#1c1f24; color:#b6b8b0; border:1px solid #23262b;">Pull</span>
+          <span style="font-size:12px; font-weight:600; padding:7px 13px; border-radius:999px; background:#1c1f24; color:#b6b8b0; border:1px solid #23262b;">Legs</span>
+          <span style="font-size:12px; font-weight:700; padding:7px 13px; border-radius:999px; background:#d4ff3f1f; color:#d4ff3f; border:1px solid #d4ff3f4d;">PR ▲</span>
+          <span style="font-size:12px; font-weight:700; padding:7px 13px; border-radius:999px; background:#ff5a471f; color:#ff5a47;">Rest 90s</span>
+        </div>
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:14px;">Set-log row</div>
+        <div style="display:flex; align-items:center; gap:10px; background:#0a0b0d; border:1px solid #23262b; border-radius:14px; padding:12px 14px;">
+          <span style="width:26px; height:26px; border-radius:8px; background:#d4ff3f; color:#0a0b0d; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">3</span>
+          <span style="font-family:'Barlow Semi Condensed'; font-size:22px; font-weight:700;">60<span style="font-size:12px; color:#8a8d84; font-weight:600; margin-left:2px;">kg</span></span>
+          <span style="color:#5c5f57;">×</span>
+          <span style="font-family:'Barlow Semi Condensed'; font-size:22px; font-weight:700;">10<span style="font-size:12px; color:#8a8d84; font-weight:600; margin-left:2px;">reps</span></span>
+          <span style="margin-left:auto; width:30px; height:30px; border-radius:9px; background:#d4ff3f; color:#0a0b0d; display:flex; align-items:center; justify-content:center; font-weight:700;">✓</span>
+        </div>
+      </div>
+
+      <!-- metrics -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Metrics & progress</div>
+        <div style="display:flex; gap:16px; align-items:center;">
+          <div style="position:relative; width:88px; height:88px; border-radius:50%; background:conic-gradient(#d4ff3f 68%, #23262b 0);">
+            <div style="position:absolute; inset:9px; border-radius:50%; background:#14161a; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-family:'Barlow Semi Condensed'; font-size:26px; font-weight:700; line-height:.9;">68%</span><span style="font-size:9px; color:#8a8d84;">weekly</span></div>
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:8px;"><span style="font-family:'Barlow Semi Condensed'; font-size:34px; font-weight:700; line-height:.8;">12.4k</span><span style="font-size:12px; color:#d4ff3f; font-weight:700;">▲8%</span></div>
+            <div style="font-size:11px; color:#8a8d84; margin-bottom:10px;">Volume this week (kg)</div>
+            <div style="display:flex; align-items:flex-end; gap:4px; height:34px;">
+              <span style="flex:1; height:40%; background:#23262b; border-radius:3px;"></span>
+              <span style="flex:1; height:65%; background:#23262b; border-radius:3px;"></span>
+              <span style="flex:1; height:50%; background:#23262b; border-radius:3px;"></span>
+              <span style="flex:1; height:80%; background:#d4ff3f; border-radius:3px;"></span>
+              <span style="flex:1; height:70%; background:#23262b; border-radius:3px;"></span>
+              <span style="flex:1; height:100%; background:#d4ff3f; border-radius:3px;"></span>
+              <span style="flex:1; height:30%; background:#23262b; border-radius:3px;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- navigation -->
+    <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a; margin-top:20px;">
+      <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Navigation — mobile tab bar & desktop rail</div>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:stretch;">
+        <div style="flex:1; min-width:300px; background:#0a0b0d; border:1px solid #23262b; border-radius:16px; display:flex; align-items:center; justify-content:space-around; padding:12px 16px 18px;">
+          <span style="font-size:11px; font-weight:700; color:#d4ff3f; text-align:center;">◆<br>Home</span>
+          <span style="font-size:11px; color:#5c5f57; text-align:center;">▤<br>Plan</span>
+          <span style="width:46px; height:46px; margin-top:-14px; border-radius:16px; background:#d4ff3f; color:#0a0b0d; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700;">+</span>
+          <span style="font-size:11px; color:#5c5f57; text-align:center;">◔<br>Stats</span>
+          <span style="font-size:11px; color:#5c5f57; text-align:center;">○<br>You</span>
+        </div>
+        <div style="width:190px; background:#0a0b0d; border:1px solid #23262b; border-radius:16px; padding:16px;">
+          <div style="display:flex; align-items:center; gap:9px; margin-bottom:16px;"><span style="width:28px;height:28px;border-radius:8px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Barlow Semi Condensed';">V</span><span style="font-weight:700;">Voltage</span></div>
+          <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:14px; margin-bottom:4px;">◆ Home</div>
+          <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; color:#8a8d84; font-size:14px; margin-bottom:4px;">▤ Plan</div>
+          <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; color:#8a8d84; font-size:14px; margin-bottom:4px;">◔ Progress</div>
+          <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; color:#8a8d84; font-size:14px;">○ Profile</div>
+        </div>
+      </div>
+    </div>
+    <!-- media & imagery -->
+    <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a; margin-top:20px;">
+      <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:6px;">Media &amp; imagery — photo/video overlays</div>
+      <div style="font-size:13px; color:#8a8d84; margin-bottom:20px; line-height:1.5;">Drop real training photos (or a looping clip) into any slot below. A dark scrim keeps text readable; lime stays for actions. Use these to break up flat surfaces on covers, class cards and coaching.</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;">
+
+        <!-- program cover full-bleed -->
+        <div style="position:relative; border-radius:20px; overflow:hidden; min-height:280px; display:flex; flex-direction:column; justify-content:flex-end;">
+          <image-slot id="media-cover" src="media/ph-wide.png" shape="rect" fit="cover" placeholder="Drop training photo/video" style="position:absolute; inset:0; z-index:0;"></image-slot>
+          <div style="position:absolute; inset:0; background:linear-gradient(180deg,#0a0b0d1a 0%,#0a0b0dcc 78%,#0a0b0d 100%); z-index:1; pointer-events:none;"></div>
+          <div style="position:relative; z-index:2; padding:20px; pointer-events:none;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#d4ff3f;">Week 3 · Push Day</span>
+            <div style="font-family:'Barlow Semi Condensed'; font-size:30px; font-weight:700; line-height:1; margin:8px 0 12px; color:#fff;">HYPERTROPHY BLOCK</div>
+            <span style="display:inline-block; background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:14px; padding:11px 18px; border-radius:13px; pointer-events:auto;">Continue →</span>
+          </div>
+        </div>
+
+        <!-- class card photo -->
+        <div style="border-radius:20px; overflow:hidden; background:#0a0b0d; border:1px solid #23262b;">
+          <div style="position:relative; height:150px;">
+            <image-slot id="media-class" src="media/ph-wide.png" shape="rect" fit="cover" placeholder="Class / studio photo" style="position:absolute; inset:0;"></image-slot>
+            <div style="position:absolute; inset:0; background:linear-gradient(180deg,#0a0b0d00 40%,#0a0b0dcc 100%); pointer-events:none;"></div>
+            <span style="position:absolute; top:12px; left:12px; z-index:2; background:#d4ff3f; color:#0a0b0d; font-size:11px; font-weight:700; padding:5px 10px; border-radius:99px;">Live 6:30 PM</span>
+          </div>
+          <div style="padding:14px 16px;">
+            <div style="font-size:15px; font-weight:700; margin-bottom:2px;">HIIT with Mara</div>
+            <div style="font-size:12px; color:#8a8d84; margin-bottom:12px;">45 min · Studio 2 · 6 spots left</div>
+            <span style="display:inline-block; border:1px solid #23262b; color:#f4f5f2; font-weight:700; font-size:13px; padding:9px 16px; border-radius:11px;">Book class</span>
+          </div>
+        </div>
+
+        <!-- coaching trainer -->
+        <div style="border-radius:20px; overflow:hidden; background:#0a0b0d; border:1px solid #23262b; padding:18px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+          <div style="position:relative; width:96px; height:96px; margin-bottom:14px;">
+            <image-slot id="media-coach" src="media/ph-square.png" shape="circle" fit="cover" placeholder="Coach headshot" style="position:absolute; inset:0;"></image-slot>
+            <span style="position:absolute; bottom:2px; right:2px; z-index:2; width:22px; height:22px; border-radius:50%; background:#d4ff3f; border:3px solid #0a0b0d;"></span>
+          </div>
+          <div style="font-size:15px; font-weight:700;">Coach Dana</div>
+          <div style="font-size:12px; color:#8a8d84; margin-bottom:14px;">Strength · Online today</div>
+          <span style="display:inline-block; background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:13px; padding:9px 18px; border-radius:11px;">Message</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREENS ===== -->
+  <div id="screens" style="max-width:1180px; margin:104px auto 0; padding:0 40px;">
+    <div style="font-size:12px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:#d4ff3f; margin-bottom:8px;">03 — Screens</div>
+    <h2 style="font-size:34px; letter-spacing:-.01em; margin:0 0 6px; font-weight:700;">Key flows, mobile & desktop</h2>
+    <p style="font-size:15px; color:#8a8d84; margin:0 0 40px;">Home leads with a motivational resume-summary so trainees continue where they left off. The same components reflow from portrait phone to landscape desktop.</p>
+
+    <!-- three phones -->
+    <div style="display:flex; flex-wrap:wrap; gap:28px; margin-bottom:44px;">
+
+      <!-- HOME -->
+      <div style="flex:1; min-width:300px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:14px; color:#b6b8b0;">Home · resume &amp; motivate</div>
+        <div style="width:100%; max-width:340px; background:#000; border-radius:44px; padding:11px;">
+          <div style="background:#0a0b0d; border-radius:34px; overflow:hidden;">
+            <div style="padding:16px 20px 20px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                <div style="display:flex; align-items:center; gap:11px;"><div style="width:38px;height:38px;border-radius:13px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;">AK</div><div><div style="font-size:11px;color:#8a8d84;">Tuesday · Push Day</div><div style="font-size:15px;font-weight:700;">Hey, Alex</div></div></div>
+                <div style="width:38px;height:38px;border-radius:13px;border:1px solid #23262b;display:flex;align-items:center;justify-content:center;color:#8a8d84;">◔</div>
+              </div>
+              <div style="background:#d4ff3f;border-radius:22px;padding:18px;color:#0a0b0d;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;"><span>Resume · Week 3</span><span>60%</span></div>
+                <div style="font-family:'Barlow Semi Condensed';font-size:30px;font-weight:700;line-height:1;margin:10px 0 3px;">HYPERTROPHY BLOCK</div>
+                <div style="font-size:12px;font-weight:600;opacity:.7;margin-bottom:14px;">Push A · 6 exercises · 48 min</div>
+                <div style="height:7px;background:#0a0b0d26;border-radius:99px;overflow:hidden;margin-bottom:14px;"><div style="width:60%;height:100%;background:#0a0b0d;border-radius:99px;"></div></div>
+                <div style="background:#0a0b0d;color:#d4ff3f;text-align:center;padding:13px;border-radius:14px;font-weight:700;font-size:14px;">Continue workout →</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:10px;margin-bottom:12px;">
+                <div style="background:#14161a;border-radius:18px;padding:14px;"><div style="font-size:10px;color:#8a8d84;font-weight:600;margin-bottom:8px;">This week</div><div style="display:flex;align-items:baseline;gap:5px;"><span style="font-family:'Barlow Semi Condensed';font-size:34px;font-weight:700;line-height:.8;">4</span><span style="font-size:12px;color:#8a8d84;">/5</span></div><div style="display:flex;gap:4px;margin-top:10px;"><span style="flex:1;height:5px;border-radius:99px;background:#d4ff3f;"></span><span style="flex:1;height:5px;border-radius:99px;background:#d4ff3f;"></span><span style="flex:1;height:5px;border-radius:99px;background:#d4ff3f;"></span><span style="flex:1;height:5px;border-radius:99px;background:#d4ff3f;"></span><span style="flex:1;height:5px;border-radius:99px;background:#23262b;"></span></div></div>
+                <div style="background:#14161a;border-radius:18px;padding:14px;"><div style="font-size:10px;color:#8a8d84;font-weight:600;margin-bottom:8px;">Volume</div><div style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:700;line-height:.9;">12.4k</div><div style="font-size:10px;color:#d4ff3f;font-weight:700;margin-top:5px;">▲8% vs last</div></div>
+              </div>
+              <div style="position:relative;border-radius:18px;overflow:hidden;height:96px;display:flex;align-items:flex-end;"><image-slot id="m-home-class" src="media/ph-wide.png" shape="rect" fit="cover" placeholder="Class photo" style="position:absolute;inset:0;z-index:0;"></image-slot><div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a0b0d33 0%,#0a0b0de6 100%);z-index:1;pointer-events:none;"></div><div style="position:relative;z-index:2;padding:12px 14px;display:flex;align-items:center;gap:10px;width:100%;pointer-events:none;"><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">HIIT with Mara</div><div style="font-size:11px;color:#c7c9c1;">6:30 PM · Studio 2</div></div><span style="font-size:10px;font-weight:700;color:#0a0b0d;background:#d4ff3f;padding:5px 9px;border-radius:99px;">Booked</span></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 16px 16px;border-top:1px solid #14161a;"><span style="font-size:10px;font-weight:700;color:#d4ff3f;text-align:center;">◆<br>Home</span><span style="font-size:10px;color:#5c5f57;text-align:center;">▤<br>Plan</span><span style="width:42px;height:42px;margin-top:-12px;border-radius:14px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;">+</span><span style="font-size:10px;color:#5c5f57;text-align:center;">◔<br>Stats</span><span style="font-size:10px;color:#5c5f57;text-align:center;">○<br>You</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE WORKOUT -->
+      <div style="flex:1; min-width:300px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:14px; color:#b6b8b0;">Active workout · log &amp; rest timer</div>
+        <div style="width:100%; max-width:340px; background:#000; border-radius:44px; padding:11px;">
+          <div style="background:#0a0b0d; border-radius:34px; overflow:hidden;">
+            <div style="padding:16px 20px 20px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><span style="font-size:13px;font-weight:700;color:#8a8d84;">Exercise 3 / 6</span><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ff5a47;"><span style="width:7px;height:7px;border-radius:50%;background:#ff5a47;animation:pulseDot 1s infinite;"></span>REC 24:18</span></div>
+              <!-- rest timer -->
+              <div style="background:#14161a;border-radius:22px;padding:20px;text-align:center;margin-bottom:14px;border:1px solid #23262b;">
+                <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8d84;font-weight:700;">Rest</div>
+                <div style="font-family:'Barlow Semi Condensed';font-size:58px;font-weight:700;line-height:1;color:#d4ff3f;margin:4px 0 8px;">0:47</div>
+                <div style="height:6px;background:#23262b;border-radius:99px;overflow:hidden;"><div style="width:52%;height:100%;background:#d4ff3f;border-radius:99px;"></div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div style="position:relative;width:56px;height:56px;border-radius:14px;overflow:hidden;flex-shrink:0;"><image-slot id="m-exercise" src="media/ph-clip.png" shape="rect" fit="cover" placeholder="Form clip" style="position:absolute;inset:0;z-index:0;"></image-slot><span style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;background:#0a0b0d40;pointer-events:none;">▶</span></div><div><div style="font-size:18px;font-weight:700;">Bench Press</div><div style="font-size:12px;color:#8a8d84;">Barbell · target 4×10 · last 57.5kg</div></div></div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:9px;background:#14161a;border-radius:12px;padding:10px 12px;opacity:.55;"><span style="width:22px;height:22px;border-radius:7px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">1</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">60<span style="font-size:11px;color:#8a8d84;">kg</span></span><span style="color:#5c5f57;">×</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">10</span><span style="margin-left:auto;color:#d4ff3f;">✓</span></div>
+                <div style="display:flex;align-items:center;gap:9px;background:#14161a;border-radius:12px;padding:10px 12px;opacity:.55;"><span style="width:22px;height:22px;border-radius:7px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">2</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">60<span style="font-size:11px;color:#8a8d84;">kg</span></span><span style="color:#5c5f57;">×</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">10</span><span style="margin-left:auto;color:#d4ff3f;">✓</span></div>
+                <div style="display:flex;align-items:center;gap:9px;background:#0a0b0d;border:1px solid #d4ff3f;border-radius:12px;padding:10px 12px;"><span style="width:22px;height:22px;border-radius:7px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">3</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">60<span style="font-size:11px;color:#8a8d84;">kg</span></span><span style="color:#5c5f57;">×</span><span style="font-family:'Barlow Semi Condensed';font-size:19px;font-weight:700;">10</span><span style="margin-left:auto;width:26px;height:26px;border-radius:8px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">✓</span></div>
+              </div>
+              <div style="background:#d4ff3f;color:#0a0b0d;text-align:center;padding:14px;border-radius:14px;font-weight:700;font-size:15px;">Log set 3 →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div style="flex:1; min-width:300px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:14px; color:#b6b8b0;">Progress · trends &amp; PRs</div>
+        <div style="width:100%; max-width:340px; background:#000; border-radius:44px; padding:11px;">
+          <div style="background:#0a0b0d; border-radius:34px; overflow:hidden;">
+            <div style="padding:16px 20px 20px;">
+              <div style="position:relative;border-radius:18px;overflow:hidden;height:88px;margin-bottom:14px;display:flex;align-items:flex-end;"><image-slot id="m-progress" src="media/ph-wide.png" shape="rect" fit="cover" placeholder="Athlete photo" style="position:absolute;inset:0;z-index:0;"></image-slot><div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a0b0d40 0%,#0a0b0de6 100%);z-index:1;pointer-events:none;"></div><div style="position:relative;z-index:2;padding:12px 14px;pointer-events:none;"><div style="font-size:20px;font-weight:700;color:#fff;">Progress</div><div style="font-size:12px;color:#c7c9c1;">Last 8 weeks</div></div></div>
+              <div style="background:#14161a;border-radius:20px;padding:16px;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;"><span style="font-size:12px;color:#8a8d84;font-weight:600;">Total volume</span><span style="font-family:'Barlow Semi Condensed';font-size:24px;font-weight:700;">86.2k<span style="font-size:12px;color:#d4ff3f;margin-left:4px;">▲12%</span></span></div>
+                <div style="display:flex;align-items:flex-end;gap:6px;height:80px;">
+                  <span style="flex:1;height:38%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:52%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:45%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:70%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:60%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:85%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:78%;background:#23262b;border-radius:4px;"></span><span style="flex:1;height:100%;background:#d4ff3f;border-radius:4px;"></span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                <div style="background:#14161a;border-radius:18px;padding:14px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:6px;">Bench 1RM</div><div style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:700;">82.5<span style="font-size:12px;color:#8a8d84;">kg</span></div><div style="font-size:10px;color:#d4ff3f;font-weight:700;margin-top:4px;">New PR ▲</div></div>
+                <div style="background:#14161a;border-radius:18px;padding:14px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:6px;">Body wt</div><div style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:700;">78.4<span style="font-size:12px;color:#8a8d84;">kg</span></div><div style="font-size:10px;color:#8a8d84;font-weight:700;margin-top:4px;">▼0.6 · 30d</div></div>
+              </div>
+              <div style="background:#14161a;border-radius:18px;padding:14px;"><div style="font-size:10px;color:#8a8d84;font-weight:600;margin-bottom:10px;">Consistency</div><div style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px;">
+                <span style="aspect-ratio:1;border-radius:3px;background:#23262b;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#23262b;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f80;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#23262b;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#23262b;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f;"></span><span style="aspect-ratio:1;border-radius:3px;background:#d4ff3f80;"></span>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div style="font-size:13px; font-weight:700; margin-bottom:14px; color:#b6b8b0;">Desktop / landscape · home dashboard</div>
+    <div style="border:1px solid #23262b; border-radius:20px; overflow:hidden; background:#0a0b0d;">
+      <div style="height:36px; background:#14161a; display:flex; align-items:center; gap:7px; padding:0 16px; border-bottom:1px solid #23262b;"><span style="width:11px;height:11px;border-radius:50%;background:#ff5a47;"></span><span style="width:11px;height:11px;border-radius:50%;background:#ffc24b;"></span><span style="width:11px;height:11px;border-radius:50%;background:#d4ff3f;"></span></div>
+      <div style="display:grid; grid-template-columns:210px 1fr; min-height:520px;">
+        <!-- rail -->
+        <div style="border-right:1px solid #23262b; padding:22px 16px;">
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:24px;"><span style="width:30px;height:30px;border-radius:9px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Barlow Semi Condensed';">V</span><span style="font-weight:700;">Voltage</span></div>
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;background:#d4ff3f;color:#0a0b0d;font-weight:700;font-size:14px;margin-bottom:5px;">◆ Home</div>
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#8a8d84;font-size:14px;margin-bottom:5px;">▤ Plan</div>
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#8a8d84;font-size:14px;margin-bottom:5px;">◔ Progress</div>
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#8a8d84;font-size:14px;margin-bottom:5px;">◈ Classes</div>
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#8a8d84;font-size:14px;">○ Coaching</div>
+          <div style="margin-top:24px;background:#14161a;border:1px solid #23262b;border-radius:14px;padding:14px;"><div style="font-size:11px;color:#8a8d84;margin-bottom:8px;">4-day streak 🔥</div><div style="height:6px;background:#23262b;border-radius:99px;overflow:hidden;"><div style="width:80%;height:100%;background:#d4ff3f;"></div></div></div>
+        </div>
+        <!-- content -->
+        <div style="padding:26px 28px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;"><div><div style="font-size:12px;color:#8a8d84;">Tuesday, 18 July · Push Day</div><div style="font-size:26px;font-weight:700;letter-spacing:-.01em;">Welcome back, Alex</div></div><div style="display:flex;align-items:center;gap:10px;"><span style="background:#14161a;border:1px solid #23262b;color:#f4f5f2;font-weight:700;font-size:13px;padding:10px 16px;border-radius:12px;">Book a class</span><span style="width:40px;height:40px;border-radius:12px;background:#d4ff3f;color:#0a0b0d;display:flex;align-items:center;justify-content:center;font-weight:700;">AK</span></div></div>
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px;">
+            <div style="position:relative;border-radius:20px;overflow:hidden;padding:24px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:240px;">
+              <image-slot id="hero-desktop" src="media/ph-wide.png" shape="rect" fit="cover" placeholder="Drop training photo / video" style="position:absolute;inset:0;z-index:0;"></image-slot>
+              <div style="position:absolute;inset:0;background:linear-gradient(120deg,#0a0b0de6 0%,#0a0b0d99 55%,#0a0b0d40 100%);z-index:1;pointer-events:none;"></div>
+              <div style="position:relative;z-index:2;pointer-events:none;"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d4ff3f;"><span>Resume · Week 3 of 8</span><span>60% complete</span></div><div style="font-family:'Barlow Semi Condensed';font-size:44px;font-weight:700;line-height:1;margin:14px 0 4px;">HYPERTROPHY BLOCK</div><div style="font-size:14px;font-weight:600;opacity:.8;">Push A · 6 exercises · ~48 min · last session 2 days ago</div></div>
+              <div style="position:relative;z-index:2;margin-top:24px;pointer-events:none;"><div style="height:8px;background:#ffffff26;border-radius:99px;overflow:hidden;margin-bottom:16px;"><div style="width:60%;height:100%;background:#d4ff3f;border-radius:99px;"></div></div><div style="display:flex;gap:10px;"><span style="background:#d4ff3f;color:#0a0b0d;padding:13px 24px;border-radius:13px;font-weight:700;font-size:15px;pointer-events:auto;">Continue workout →</span><span style="border:1px solid #ffffff33;color:#fff;padding:13px 20px;border-radius:13px;font-weight:700;font-size:15px;pointer-events:auto;">Preview plan</span></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="background:#14161a;border:1px solid #23262b;border-radius:20px;padding:20px;flex:1;"><div style="font-size:11px;color:#8a8d84;font-weight:600;margin-bottom:12px;">This week</div><div style="display:flex;align-items:center;gap:16px;"><div style="position:relative;width:70px;height:70px;border-radius:50%;background:conic-gradient(#d4ff3f 80%,#23262b 0);"><div style="position:absolute;inset:8px;border-radius:50%;background:#14161a;display:flex;align-items:center;justify-content:center;font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700;">4/5</div></div><div><div style="font-family:'Barlow Semi Condensed';font-size:30px;font-weight:700;line-height:.9;">186<span style="font-size:13px;color:#8a8d84;">min</span></div><div style="font-size:11px;color:#8a8d84;">trained this week</div></div></div></div>
+              <div style="background:#14161a;border:1px solid #23262b;border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:12px;background:#23262b;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;"><span style="font-family:'Barlow Semi Condensed';font-size:17px;font-weight:700;">18</span><span style="font-size:8px;color:#8a8d84;">JUL</span></div><div style="flex:1;"><div style="font-size:14px;font-weight:700;">HIIT with Mara</div><div style="font-size:12px;color:#8a8d84;">6:30 PM · Studio 2</div></div><span style="font-size:11px;font-weight:700;color:#d4ff3f;border:1px solid #d4ff3f4d;padding:6px 11px;border-radius:99px;">Booked</span></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+            <div style="background:#14161a;border:1px solid #23262b;border-radius:18px;padding:16px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:8px;">Volume</div><div style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;">12.4k</div><div style="font-size:10px;color:#d4ff3f;font-weight:700;">▲8%</div></div>
+            <div style="background:#14161a;border:1px solid #23262b;border-radius:18px;padding:16px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:8px;">Sessions</div><div style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;">4</div><div style="font-size:10px;color:#8a8d84;font-weight:700;">of 5 planned</div></div>
+            <div style="background:#14161a;border:1px solid #23262b;border-radius:18px;padding:16px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:8px;">Bench 1RM</div><div style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;">82.5</div><div style="font-size:10px;color:#d4ff3f;font-weight:700;">New PR ▲</div></div>
+            <div style="background:#14161a;border:1px solid #23262b;border-radius:18px;padding:16px;"><div style="font-size:10px;color:#8a8d84;margin-bottom:8px;">Streak</div><div style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;">4<span style="font-size:13px;color:#8a8d84;">days</span></div><div style="font-size:10px;color:#8a8d84;font-weight:700;">personal best 9</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATES ===== -->
+  <div id="states" style="max-width:1180px; margin:104px auto 0; padding:0 40px;">
+    <div style="font-size:12px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:#d4ff3f; margin-bottom:8px;">04 — States</div>
+    <h2 style="font-size:34px; letter-spacing:-.01em; margin:0 0 6px; font-weight:700;">Empty · loading · active</h2>
+    <p style="font-size:15px; color:#8a8d84; margin:0 0 40px;">Every list and screen needs these. Skeletons use the shimmer token; empty states stay encouraging; the active-workout mini-player persists across the app so a session is always one tap away.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;">
+
+      <!-- empty -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Empty</div>
+        <div style="background:#0a0b0d; border:1px dashed #23262b; border-radius:18px; padding:36px 24px; text-align:center;">
+          <div style="width:56px; height:56px; border-radius:16px; background:#14161a; border:1px solid #23262b; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:26px; color:#d4ff3f;">+</div>
+          <div style="font-size:16px; font-weight:700; margin-bottom:6px;">No workouts yet</div>
+          <div style="font-size:13px; color:#8a8d84; line-height:1.5; margin-bottom:18px;">Start your first session and your streak begins today.</div>
+          <span style="background:#d4ff3f; color:#0a0b0d; font-weight:700; font-size:14px; padding:11px 20px; border-radius:12px;">Start a workout</span>
+        </div>
+      </div>
+
+      <!-- loading -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Loading — skeleton</div>
+        <div style="background:#0a0b0d; border:1px solid #23262b; border-radius:18px; padding:18px;">
+          <div style="height:90px; border-radius:14px; margin-bottom:14px; background:linear-gradient(90deg,#14161a 25%,#1c1f24 37%,#14161a 63%); background-size:400px 100%; animation:shimmer 1.4s linear infinite;"></div>
+          <div style="height:16px; width:70%; border-radius:6px; margin-bottom:10px; background:linear-gradient(90deg,#14161a 25%,#1c1f24 37%,#14161a 63%); background-size:400px 100%; animation:shimmer 1.4s linear infinite;"></div>
+          <div style="height:16px; width:45%; border-radius:6px; margin-bottom:18px; background:linear-gradient(90deg,#14161a 25%,#1c1f24 37%,#14161a 63%); background-size:400px 100%; animation:shimmer 1.4s linear infinite;"></div>
+          <div style="display:flex; gap:10px;"><div style="flex:1; height:52px; border-radius:12px; background:linear-gradient(90deg,#14161a 25%,#1c1f24 37%,#14161a 63%); background-size:400px 100%; animation:shimmer 1.4s linear infinite;"></div><div style="flex:1; height:52px; border-radius:12px; background:linear-gradient(90deg,#14161a 25%,#1c1f24 37%,#14161a 63%); background-size:400px 100%; animation:shimmer 1.4s linear infinite;"></div></div>
+        </div>
+      </div>
+
+      <!-- active mini-player -->
+      <div style="border:1px solid #23262b; border-radius:20px; padding:26px; background:#14161a;">
+        <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8a8d84; font-weight:700; margin-bottom:20px;">Active — persistent mini-player</div>
+        <div style="background:#0a0b0d; border-radius:18px; padding:22px 18px; display:flex; align-items:flex-end; min-height:200px;">
+          <div style="width:100%; background:#d4ff3f; border-radius:16px; padding:14px 16px; color:#0a0b0d; display:flex; align-items:center; gap:12px;">
+            <div style="width:40px; height:40px; border-radius:12px; background:#0a0b0d; color:#d4ff3f; display:flex; align-items:center; justify-content:center;">❚❚</div>
+            <div style="flex:1;"><div style="font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.7;">Workout in progress</div><div style="font-size:14px; font-weight:700;">Bench Press · Set 3/4</div></div>
+            <div style="font-family:'Barlow Semi Condensed'; font-size:26px; font-weight:700;">0:47</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- handoff note -->
+    <div style="margin-top:44px; border:1px solid #23262b; border-radius:20px; padding:28px; background:linear-gradient(120deg,#14161a,#0a0b0d);">
+      <div style="font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#d4ff3f; font-weight:700; margin-bottom:12px;">Handoff notes for Claude Code</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; font-size:13px; line-height:1.6; color:#b6b8b0;">
+        <div><b style="color:#f4f5f2;">Theming</b><br>Map every hex to a semantic token (bg, surface, surface-2, border, text, text-muted, accent, danger) and swap the two theme sets. Components reference names, never raw hex.</div>
+        <div><b style="color:#f4f5f2;">Responsive</b><br>Mobile: bottom tab bar + single column. ≥1024px: left rail + 12-col grid; hero spans 8, side rail 4. Same cards, reflowed.</div>
+        <div><b style="color:#f4f5f2;">Motion</b><br>Shimmer 1.4s for skeletons, ring spin 0.7s for pending buttons, timer/heartbeat pulse 1s. Keep transitions ≤200ms ease-out.</div>
+        <div><b style="color:#f4f5f2;">Type</b><br>Space Grotesk (UI), Barlow Semi Condensed (metrics/timers only), JetBrains Mono (data labels). Min body 15px, min touch target 44px.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    const map = {
+      'media-cover':'media/ph-wide.png',
+      'media-class':'media/ph-wide.png',
+      'media-coach':'media/ph-square.png',
+      'hero-desktop':'media/ph-wide.png',
+      'm-home-class':'media/ph-wide.png',
+      'm-exercise':'media/ph-clip.png',
+      'm-progress':'media/ph-wide.png',
+    };
+    const apply = () => {
+      let missing = false;
+      for (const [id, src] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (!el) { missing = true; continue; }
+        if (el.getAttribute('src') !== src) el.setAttribute('src', src);
+      }
+      if (missing) setTimeout(apply, 150);
+    };
+    apply();
+  }
+}
+</script>
+</body>
+</html>
