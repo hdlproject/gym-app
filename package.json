@@ -12,6 +12,9 @@
     "infra:down": "docker compose --env-file .env.local down",
     "infra:logs": "docker compose --env-file .env.local logs -f postgres",
     "infra:reset": "docker compose --env-file .env.local down -v",
+    "db:migrate": "node scripts/migrate-database.mjs",
+    "deploy:preview": "scripts/deploy-vercel.sh --preview",
+    "deploy:prod": "scripts/deploy-vercel.sh --prod",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/**/*.test.ts"

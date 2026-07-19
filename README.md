@@ -18,6 +18,8 @@ A full-stack TypeScript implementation of the v1 product in
   preserves a standard PostgreSQL migration path. The app falls back to demo data
   when `DATABASE_URL` is not configured.
 - **Validation:** Zod at every write API boundary.
+- **Persistence:** PostgreSQL is the source of truth for operational app data.
+  Memory is used only as a short-lived cache/read accelerator.
 - **Cache:** An asynchronous Redis-shaped `Cache` interface backed by
   `MemoryCache`. A Redis adapter can replace it without changing repositories.
 - **Images:** AI-generated exercise guides, optimized by Next.js at runtime.
@@ -83,11 +85,49 @@ npm run build
 ## Database
 
 Docker Compose provides PostgreSQL 18.4 for local development. For production,
-create a free Neon project, replace `DATABASE_URL` in `.env.local`, then run
-[`database/001_initial.sql`](database/001_initial.sql) in Neon&apos;s SQL editor.
-Without a database connection the complete UI remains usable with seeded demo
-data; writes are cached for the process lifetime. Redis is not required in v1:
-the Redis-shaped cache contract currently uses its in-memory implementation.
+create a Neon/Postgres database and set `DATABASE_URL` to its connection string.
+The app requires a database connection because auth, membership, booking,
+trainer, trainee, generated plan, performance, and active workout state must not
+vanish on restart.
+
+Apply migrations without Docker:
+
+```bash
+npm run db:migrate
+```
+
+Redis is not required yet: the Redis-shaped cache contract currently uses its
+in-memory implementation only to speed up reads.
+
+## Deploy to Vercel
+
+Prerequisites:
+
+1. Create a Vercel project for this repository.
+2. Create a production Postgres database, for example Neon.
+3. Add these Vercel environment variables:
+
+```bash
+DATABASE_URL=postgresql://...
+AUTH_SESSION_SECRET=replace-with-a-long-random-string
+V3B_AI_URL=https://api.openai.com/v1/chat/completions
+V3B_AI_API_KEY=replace-me
+V3B_AI_MODEL=gpt-4o-mini
+V3B_AI_TIMEOUT_MS=10000
+```
+
+For local deploy commands, export the same production `DATABASE_URL` and
+`AUTH_SESSION_SECRET` in your shell, then run:
+
+```bash
+npm run deploy:preview
+npm run deploy:prod
+```
+
+The deploy script runs typecheck, lint, production build, database migrations,
+then `vercel deploy`. If you prefer to deploy from Vercel Git integration, run
+`npm run db:migrate` manually against the production database before the first
+deployment and whenever new migration files are added.
 
 ## V3B cloud exercise generator
 
@@ -97,19 +137,18 @@ duration, trainer-assigned experience, and trainer-recorded performance. The
 trainer can edit the generated exercise rows and publish the complete menu with
 one **Save plan** action.
 
-Configure the Anthropic Messages API in `.env.local` to enable cloud generation:
+Configure the AI API in `.env.local` to enable cloud generation:
 
 ```bash
-V3B_AI_URL=https://api.anthropic.com/v1/messages
+V3B_AI_URL=https://api.openai.com/v1/chat/completions
 V3B_AI_API_KEY=replace-me
-V3B_AI_MODEL=claude-haiku-4-5-20251001
+V3B_AI_MODEL=gpt-4o-mini
 V3B_AI_TIMEOUT_MS=10000
 ```
 
-Credentials are read only on the server. If they are absent, unavailable, or
-produce invalid output after validation, the application creates a validated
-deterministic fallback menu. Cloud and fallback menus follow the same schema and
-remain unavailable to the trainee until the trainer saves the plan.
+Credentials are read only on the server. If the provider is absent, unavailable,
+or returns invalid output after validation, generation returns an error instead
+of silently falling back.
 
 ## Included v1 flows
 
