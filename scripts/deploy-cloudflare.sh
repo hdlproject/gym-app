@@ -4,6 +4,9 @@ set -eu
 MODE="preview"
 
 case "${1:-}" in
+  --build)
+    MODE="build"
+    ;;
   --deploy)
     MODE="deploy"
     ;;
@@ -11,8 +14,8 @@ case "${1:-}" in
     MODE="preview"
     ;;
   *)
-    echo "Usage: npm run cf:preview | npm run cf:deploy"
-    echo "       scripts/deploy-cloudflare.sh [--preview|--deploy]"
+    echo "Usage: npm run cf:build | npm run cf:preview | npm run cf:deploy"
+    echo "       scripts/deploy-cloudflare.sh [--build|--preview|--deploy]"
     exit 2
     ;;
 esac
@@ -31,10 +34,15 @@ sed 's/export async function proxy/export async function middleware/' proxy.ts.b
 echo "Building for Cloudflare..."
 npx opennextjs-cloudflare build
 
-if [ "$MODE" = "deploy" ]; then
-  echo "Deploying to Cloudflare..."
-  npx opennextjs-cloudflare deploy
-else
-  echo "Previewing Cloudflare build locally..."
-  npx opennextjs-cloudflare preview
-fi
+case "$MODE" in
+  build)
+    ;;
+  deploy)
+    echo "Deploying to Cloudflare..."
+    npx opennextjs-cloudflare deploy
+    ;;
+  preview)
+    echo "Previewing Cloudflare build locally..."
+    npx opennextjs-cloudflare preview
+    ;;
+esac

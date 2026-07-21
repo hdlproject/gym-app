@@ -15,6 +15,7 @@
     "db:migrate": "node scripts/migrate-database.mjs",
     "deploy:preview": "scripts/deploy-vercel.sh --preview",
     "deploy:prod": "scripts/deploy-vercel.sh --prod",
+    "cf:build": "scripts/deploy-cloudflare.sh --build",
     "cf:preview": "scripts/deploy-cloudflare.sh --preview",
     "cf:deploy": "scripts/deploy-cloudflare.sh --deploy",
     "lint": "eslint .",
