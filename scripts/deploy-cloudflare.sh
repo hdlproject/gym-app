@@ -39,7 +39,7 @@ case "$MODE" in
     ;;
   deploy)
     echo "Deploying to Cloudflare..."
-    npx opennextjs-cloudflare deploy
+    npx wrangler deploy
     ;;
   preview)
     echo "Previewing Cloudflare build locally..."

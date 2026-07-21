@@ -11,7 +11,8 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "4020936c94674576ad3bdee64b50ba55"
+      "id": "4020936c94674576ad3bdee64b50ba55",
+      "localConnectionString": "postgresql://form:form_local@localhost:5432/form"
     }
   ]
 }
