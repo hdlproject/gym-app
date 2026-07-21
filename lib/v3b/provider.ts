@@ -109,7 +109,7 @@ export class ConfiguredCloudExerciseProvider implements ExerciseGenerationProvid
   readonly model:string;
   private readonly url:string|undefined;
   private readonly apiKey:string|undefined;
-  constructor(url=process.env.V3B_AI_URL,apiKey=process.env.V3B_AI_API_KEY,model=process.env.V3B_AI_MODEL){this.url=url;this.apiKey=apiKey;this.model=model??"gpt-4o-mini";}
+  constructor(url=process.env.V3B_AI_URL??"https://api.openai.com/v1/chat/completions",apiKey=process.env.V3B_AI_API_KEY,model=process.env.V3B_AI_MODEL){this.url=url;this.apiKey=apiKey;this.model=model??"gpt-4o-mini";}
 
   async generate(context:GenerationContext,validationErrors:string[]=[]):Promise<GeneratedMenuContent>{
     if(!this.url||!this.apiKey)throw new CloudProviderUnavailableError("Cloud exercise generator is not configured");
