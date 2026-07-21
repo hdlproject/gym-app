@@ -1,5 +1,9 @@
 node_modules/
 .next/
+.open-next/
+.wrangler/
+/middleware.ts
+/proxy.ts.bak
 .env*
 !.env.example
 *.log
