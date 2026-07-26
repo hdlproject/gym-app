@@ -34,6 +34,11 @@ test("reviewPurchaseRequest only accepts accepted or rejected decisions", () => 
   assert.equal(storeActionSchema.safeParse({ action: "reviewPurchaseRequest", id: "req1", decision: "pending" }).success, false);
 });
 
+test("cancelPurchaseRequest requires an id", () => {
+  assert.equal(storeActionSchema.safeParse({ action: "cancelPurchaseRequest", id: "req1" }).success, true);
+  assert.equal(storeActionSchema.safeParse({ action: "cancelPurchaseRequest" }).success, false);
+});
+
 test("adjustStock rejects a zero delta", () => {
   assert.equal(storeActionSchema.safeParse({ action: "adjustStock", productId: "whey", delta: 3 }).success, true);
   assert.equal(storeActionSchema.safeParse({ action: "adjustStock", productId: "whey", delta: -1 }).success, true);
