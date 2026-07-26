@@ -10,8 +10,11 @@ import { MonthlySlotCalendar } from "@/components/monthly-slot-calendar";
 import { TraineeAssignedPlan, TraineePerformanceResults } from "@/components/exercise-generator";
 import type { ExerciseMenu, GeneratedExercise, PlanSource } from "@/lib/v3b/domain";
 import { exerciseCatalog } from "@/lib/v3b/catalog";
+import type { PortalStoreData } from "@/lib/store/domain";
+import { StoreCatalog, PurchaseSuggestions, WorkoutGearTip } from "@/components/store";
+import { regularSuggestions, specificSuggestions } from "@/lib/store/suggestions";
 
-type View = "home" | "plan" | "schedule" | "progress";
+type View = "home" | "plan" | "schedule" | "progress" | "store";
 type Modal = "onboarding" | "membership" | "trainer" | "checkin" | "trainerRequest" | null;
 type TraineeOperations = { trainee:PortalTrainee; sessions:PortalSession[]; activeCheckIn:ActiveCheckIn|null; checkInHistory:CheckInRecord[]; pendingRequest:AllocationRequest|null; trainerAvailability:AvailabilityDay[]; trainerSessions:PortalSession[] };
 type TraineePlanSnapshot = { menus:ExerciseMenu[]; planSource:PlanSource };
@@ -22,6 +25,7 @@ type MembershipSelection = { plan:MembershipPlan; billing?:BillingCycle };
 const navItems: { id: View; icon: string; label: string }[] = [
   { id: "home", icon: "⌂", label: "Home" }, { id: "plan", icon: "◫", label: "My plan" },
   { id: "schedule", icon: "◷", label: "Schedule" }, { id: "progress", icon: "↗", label: "Progress" },
+  { id: "store", icon: "▣", label: "Store" },
 ];
 
 export function GymApp() {
@@ -44,16 +48,19 @@ export function GymApp() {
   const [generatedWorkout,setGeneratedWorkout] = useState<ExerciseMenu|null>(null);
   const [traineePlanSnapshot,setTraineePlanSnapshot] = useState<TraineePlanSnapshot|null>(null);
   const [loggingOut,setLoggingOut] = useState(false);
+  const [storeData,setStoreData] = useState<PortalStoreData|null>(null);
+  const [storeBusy,setStoreBusy] = useState<string|null>(null);
 
   useEffect(() => {
     fetch("/api/dashboard").then((r) => r.ok ? r.json() : Promise.reject()).then(setDashboard).catch(() => undefined);
     fetch("/api/v2/dashboard").then(async (r)=>r.status===401||r.status===403?redirectToActiveSession():r.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);
     fetch("/api/v3b/dashboard").then((r)=>r.json()).then(setTraineePlanSnapshot).catch(()=>undefined);
     fetch("/api/memberships").then((r)=>r.ok?r.json():null).then((next:MembershipSelection|null)=>{if(!next)return;setMembership(next);setPlan(next.plan);if(next.billing)setBilling(next.billing);}).catch(()=>undefined);
+    fetch("/api/store/dashboard").then((r)=>r.ok?r.json():null).then(setStoreData).catch(()=>undefined);
   }, []);
 
   useEffect(()=>{
-    const refresh=()=>{fetch("/api/v2/dashboard").then(async (response)=>response.status===401||response.status===403?redirectToActiveSession():response.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);fetch("/api/v3b/dashboard").then((response)=>response.json()).then(setTraineePlanSnapshot).catch(()=>undefined);};
+    const refresh=()=>{fetch("/api/v2/dashboard").then(async (response)=>response.status===401||response.status===403?redirectToActiveSession():response.json()).then((next)=>{if(next?.role&&next.role!=="trainee"){void redirectToActiveSession();return;}setTraineeOperations(next);}).catch(()=>undefined);fetch("/api/v3b/dashboard").then((response)=>response.json()).then(setTraineePlanSnapshot).catch(()=>undefined);fetch("/api/store/dashboard").then((response)=>response.ok?response.json():null).then(setStoreData).catch(()=>undefined);};
     const timer=window.setInterval(refresh,5000);
     window.addEventListener("pageshow",refresh);
     return()=>{window.clearInterval(timer);window.removeEventListener("pageshow",refresh);};
@@ -105,6 +112,10 @@ export function GymApp() {
   const clearWorkoutProgress = () => undefined;
   const refreshTraineeOperations = () => fetch("/api/v2/dashboard").then(r=>r.json()).then(setTraineeOperations);
   const traineeAction = async (body:Record<string,unknown>,success:string,afterSuccess?:()=>void) => { setBusy(true); const response=await fetch("/api/v2/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); setBusy(false); if(response.ok){await refreshTraineeOperations();setModal(null);setBookingInitialSlot(null);notify(success,"Your trainee record has been updated.");afterSuccess?.();}else notify("Couldn’t complete action","Please review the details and try again."); };
+  const requestPurchase = async (productId:string,quantity:number) => { setStoreBusy(productId); const response=await fetch("/api/store/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"createPurchaseRequest",productId,quantity})}); setStoreBusy(null); if(response.ok){await fetch("/api/store/dashboard").then((r)=>r.json()).then(setStoreData);notify("Purchase requested","Your request was sent for approval.");}else notify("Couldn’t request purchase","Please try again."); };
+  const cancelPurchase = async (id:string) => { setStoreBusy(id); const response=await fetch("/api/store/actions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"cancelPurchaseRequest",id})}); setStoreBusy(null); if(response.ok){await fetch("/api/store/dashboard").then((r)=>r.json()).then(setStoreData);notify("Request cancelled","Your purchase request was cancelled.");}else notify("Couldn’t cancel request","Please try again."); };
+  const regularStorePicks = regularSuggestions(storeData?.products??[]);
+  const specificStorePicks = specificSuggestions(storeData?.products??[],workoutExercises.map((item)=>item.id));
 
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true);
@@ -148,8 +159,11 @@ export function GymApp() {
       {view === "home" && <section className="view active">
         <div className="page-heading home-heading"><div><p className="eyebrow">TRAINEE HOME</p><h1>Your progress at a glance, {firstName}.</h1><p>A concise summary of your current training progress.</p></div></div>
         <div className="stats-grid"><Stat label="MONTHLY SESSIONS" value={`${monthlyCompletedCount} / ${monthlyTarget}`} note="Completed this month"/><Stat label="TRAINING TIME" value={formatTrainingTime(trainingMinutesThisMonth)} note="Completed session time"/><Stat label="CONSISTENCY" value={`${consistencyPercent}%`} note="Monthly target completion"/></div>
-        <article className="card home-next-plan"><div className="card-label"><span>BOOKED TRAINING PLANS</span><b>{upcomingBookedSessions.length?`${upcomingBookedSessions.length} BOOKED`:"NOT BOOKED"}</b></div>{upcomingBookedSessions.length?<div className="home-booked-list">{upcomingBookedSessions.map((session,index)=><div className="home-next-plan-body home-booked-session" key={session.id}><div className="date-tile"><strong>{new Date(session.startsAt).getDate()}</strong><span>{new Date(session.startsAt).toLocaleDateString("en-US",{month:"short"}).toUpperCase()}</span></div><div><div className={`tag ${index===0?"coaching":"strength"}`}>{index===0?"NEXT":"BOOKED"}</div><h2>{session.menuTitle}</h2><p>{session.focus} · {session.durationMinutes} min · {new Date(session.startsAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</p>{index===0&&!traineeOperations?.activeCheckIn&&<button className="primary-button home-checkin-button" onClick={()=>setModal("checkin")}>Check in →</button>}</div></div>)}</div>:<div className="home-next-plan-body empty-next-plan"><div className="date-tile"><strong>--</strong><span>BOOK</span></div><div><div className="tag strength">NO BOOKING</div><h2>No booked training plan</h2><p>Book a trainer slot before your next check-in.</p><button className="outline-button visible-outline" onClick={()=>navigate("schedule")}>Go to schedule</button></div></div>}</article>
+        <article className="card home-next-plan"><div className="card-label"><span>BOOKED TRAINING PLANS</span><b>{upcomingBookedSessions.length?`${upcomingBookedSessions.length} BOOKED`:"NOT BOOKED"}</b></div>{upcomingBookedSessions.length?<div className="home-booked-list">{upcomingBookedSessions.map((session,index)=><div className="home-next-plan-body home-booked-session" key={session.id}><div className="date-tile"><strong>{new Date(session.startsAt).getDate()}</strong><span>{new Date(session.startsAt).toLocaleDateString("en-US",{month:"short"}).toUpperCase()}</span></div><div><div className={`tag ${index===0?"coaching":"strength"}`}>{index===0?"NEXT":"BOOKED"}</div><h2>{session.menuTitle}</h2><p>{session.focus} · {session.durationMinutes} min · {new Date(session.startsAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</p>{index===0&&!traineeOperations?.activeCheckIn&&<button className="primary-button home-checkin-button" onClick={()=>setModal("checkin")}>Check in →</button>}{index===0&&<WorkoutGearTip products={specificStorePicks} onOpenStore={()=>navigate("store")}/>}</div></div>)}</div>:<div className="home-next-plan-body empty-next-plan"><div className="date-tile"><strong>--</strong><span>BOOK</span></div><div><div className="tag strength">NO BOOKING</div><h2>No booked training plan</h2><p>Book a trainer slot before your next check-in.</p><button className="outline-button visible-outline" onClick={()=>navigate("schedule")}>Go to schedule</button></div></div>}</article>
+        <PurchaseSuggestions title="RECOMMENDED FOR YOU" products={regularStorePicks} onOpenStore={()=>navigate("store")}/>
       </section>}
+
+      {view === "store" && <section className="view active"><div className="page-heading"><div><p className="eyebrow">STORE</p><h1>Shop training gear & supplements</h1><p>Request a purchase and your trainer or manager will approve it.</p></div></div><StoreCatalog data={storeData} busy={storeBusy} onRequest={requestPurchase} onCancel={cancelPurchase}/></section>}
 
       {view === "plan" && <section className="view active"><div className="page-heading"><div><p className="eyebrow">PERSONALIZED FOR YOU</p><h1>Your training plan</h1><p>{activeGoal.description}, blended with your other purposes and recovery needs.</p></div><div className="page-heading-actions">{traineeOperations?.trainee.trainerId?<><div className="plan-trainer"><span>YOUR TRAINER</span><strong>{traineeOperations.trainee.trainerName}</strong></div><button className="outline-button visible-outline" onClick={()=>setModal("trainerRequest")}>Change trainer</button></>:<button className="primary-button" disabled={Boolean(traineeOperations?.pendingRequest)} onClick={()=>setModal("trainerRequest")}>{traineeOperations?.pendingRequest?"Trainer request pending":"Book a trainer"}</button>}<button className="outline-button visible-outline" onClick={() => { setGoals(dashboard.member.goals); setStep(2); setModal("onboarding"); }}>Adjust plan</button></div></div><div className="plan-summary"><Summary label="Primary purpose" value={dashboard.member.goals[0]}/><Summary label="Purpose mix" value={`${dashboard.member.goals.length} selected`}/><Summary label="Weekly rhythm" value={`${dashboard.weeklyTarget} sessions`}/><Summary label="Session duration" value={`${dashboard.member.sessionDurationMinutes} min`}/></div><TraineeAssignedPlan bookedMenuTitles={bookedMenuTitles} manualFallbackPlan={<div className="plan-week">{dashboard.weeklyPlan.map((item,index)=><PlanDay key={item.title} date={["13","15","17","18","19"][index]} day={["MON","WED","FRI","SAT","SUN"][index]} title={item.title} detail={`${item.focus} · ${item.durationMinutes} min`} complete={index<2} current={index===2} planned={index>2} onOpen={()=>setSelectedTrainingDetail({title:item.title,status:index<2?"completed":index===2?"scheduled":"planned",dateLabel:`July ${["13","15","17","18","19"][index]}, 2026`,durationMinutes:item.durationMinutes,focus:item.focus,trainerName:traineeOperations?.trainee.trainerName??"Not assigned"})} onBook={index<2?undefined:()=>{if(traineeOperations?.trainee.trainerId){setBookingInitialSlot({menuTitle:item.title});navigate("schedule");}else setModal("trainerRequest");}}/>)}</div>} onUseMenu={(menu,isBooked)=>{setGeneratedWorkout(menu);if(isBooked){navigate("progress");notify("Workout already booked","Go to Progress when you are ready to check in.");}else{setBookingInitialSlot({menuTitle:menu.title});navigate("schedule");notify("Choose a trainer slot","Pick an available date and hour for this plan.");}}}/></section>}
 
