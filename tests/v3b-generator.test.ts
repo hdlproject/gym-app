@@ -135,14 +135,14 @@ test("trainer records the next experience level with the session assessment", ()
   assert.throws(()=>freshRepository.act({action:"assignExperience",traineeId:"member_demo",experienceLevel:"Beginner"}),/read-only/);
 });
 
-test("saving trainer performance completes the trainee check-in", () => {
-  v2Repository.act({action:"bookTrainerSlot",trainerId:"trainer_maya",date:"2026-07-18",hour:11,menuTitle:"Full Body Foundation"});
-  const checkedIn=v2Repository.act({action:"checkIn",heightCm:175,weightKg:74.8}).activeCheckIn!;
-  v2Repository.act({action:"finishWorkout"});
+test("saving trainer performance completes the trainee check-in", { skip: process.env.DATABASE_URL ? false : "requires DATABASE_URL" }, async () => {
+  await v2Repository.act({action:"bookTrainerSlot",trainerId:"trainer_maya",date:"2026-07-18",hour:11,menuTitle:"Full Body Foundation"});
+  const checkedIn=(await v2Repository.act({action:"checkIn",heightCm:175,weightKg:74.8})).activeCheckIn!;
+  await v2Repository.act({action:"finishWorkout"});
   const state=structuredClone(v3bSeed);state.performanceRecords=[];const repository=createV3bRepository({name:"unused",model:"unused",generate:async(context)=>validOutput(context)},state);
   const assessment={action:"recordPerformance" as const,sessionId:checkedIn.sessionId!,traineeId:"member_demo",experienceLevel:"Intermediate" as const,exercises:[{exerciseId:"goblet_squat",score:8,trainerNote:"Good control"}]};
   repository.act(assessment);
-  const traineeDashboard=v2Repository.dashboard("trainee");
+  const traineeDashboard=await v2Repository.dashboard("trainee");
   assert.equal(traineeDashboard.role,"trainee");
   if(traineeDashboard.role!=="trainee")throw new Error("Trainee dashboard unavailable");
   assert.equal(traineeDashboard.activeCheckIn,null);
