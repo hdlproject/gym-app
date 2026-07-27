@@ -12,8 +12,7 @@ import { generatedMenuSchema } from "./validation.ts";
 
 const V3B_STATE_KEY = "v3b";
 
-async function getState() {
-  const state = await readAppState<V3bState>(V3B_STATE_KEY, v3bSeed);
+function normalizeState(state: V3bState) {
   state.planAssignments ??= structuredClone(v3bSeed.planAssignments);
   state.experienceAssignments ??= structuredClone(v3bSeed.experienceAssignments);
   state.menus ??= structuredClone(v3bSeed.menus);
@@ -23,6 +22,10 @@ async function getState() {
     return {exerciseId:legacy.exerciseId,prescribedSets:legacy.setsCompleted??0,prescribedReps:legacy.repsCompleted??[],prescribedLoadKg:legacy.loadKg??null,score:legacy.completedPrescription?8:6,trainerNote:legacy.trainerNote};
   })};delete (normalized as unknown as {performanceScore?:number}).performanceScore;return normalized;});
   return state;
+}
+
+async function getState() {
+  return normalizeState(await readAppState<V3bState>(V3B_STATE_KEY, v3bSeed));
 }
 
 function saveState(state: V3bState) {
@@ -60,10 +63,13 @@ function validateManualMenu(content:GeneratedMenuContent):string[]{
   return content.exercises.flatMap((exercise)=>catalogIds.has(exercise.exerciseId)?[]:[`Exercise ${exercise.exerciseId} is unknown`]);
 }
 
-export function createV3bRepository(provider:ExerciseGenerationProvider){
+export function createV3bRepository(provider:ExerciseGenerationProvider,initialState?:V3bState){
+  let memoryState=initialState?normalizeState(structuredClone(initialState)):null;
+  const loadState=()=>memoryState?Promise.resolve(memoryState):getState();
+  const persistState=(state:V3bState)=>{if(memoryState){memoryState=state;return Promise.resolve(structuredClone(state));}return saveState(state);};
   return {
     async dashboard(role:"trainer"|"trainee"){
-      const state = await getState();
+      const state = await loadState();
       const v2=await v2Repository.dashboard(role);
       if(role==="trainer"&&v2.role==="trainer"){const assessmentSessions=v2.sessions.filter((session)=>session.status==="completed"||session.id===v2.activeCheckIn?.sessionId);return {role,trainees:v2.trainees.map((trainee)=>({...trainee,experienceLevel:state.experienceAssignments.find((item)=>item.traineeId===trainee.id)?.level??null,planSource:state.planAssignments.find((item)=>item.traineeId===trainee.id)?.source??"manual"})),menus:state.menus,performanceRecords:state.performanceRecords,completedSessions:assessmentSessions,catalog:exerciseCatalog};}
       if(v2.role!=="trainee"||!v2.trainee)throw new Error("Trainee dashboard unavailable");
@@ -71,7 +77,7 @@ export function createV3bRepository(provider:ExerciseGenerationProvider){
       return {role,planSource:state.planAssignments.find((item)=>item.traineeId===trainee.id)?.source??"manual",experienceLevel:state.experienceAssignments.find((item)=>item.traineeId===trainee.id)?.level??null,menus:state.menus.filter((menu)=>menu.traineeId===trainee.id),performanceRecords:state.performanceRecords.filter((record)=>record.traineeId===trainee.id),previousPerformance:latestPerformance(state,trainee.id)};
     },
     async generate(traineeId:string){
-      const state = await getState();
+      const state = await loadState();
       const v2=await v2Repository.dashboard("trainer");if(v2.role!=="trainer")throw new Error("Trainer dashboard unavailable");const trainee=v2.trainees.find((item)=>item.id===traineeId);if(!trainee)throw new Error("Trainee is not assigned to this trainer");const assignment=state.experienceAssignments.find((item)=>item.traineeId===trainee.id);if(!assignment)throw new Error("Assign an initial experience level before generating an AI plan");
       const targetSessionsPerWeek=Math.max(1,Math.min(7,Math.round(trainee.monthlyTarget/4)));
       const scheduledSessions=v2.sessions.filter((session)=>session.traineeId===trainee.id&&session.status==="scheduled").sort((a,b)=>a.startsAt.localeCompare(b.startsAt));
@@ -93,11 +99,11 @@ export function createV3bRepository(provider:ExerciseGenerationProvider){
         menus.push({...content,id:crypto.randomUUID(),traineeId:trainee.id,traineeName:trainee.name,requestedDurationMinutes:durationMinutes,selectedMenuTitle,createdAt:new Date().toISOString(),metadata:{source:"cloud",provider:provider.name,model:provider.model,promptVersion:"1.0",validatorVersion:"1.0",latencyMs:Date.now()-started,attempts,estimatedCostUsd:null}});
       }
       state.menus=state.menus.filter((item)=>item.traineeId!==trainee.id||item.metadata.source==="manual");state.menus.unshift(...menus);
-      await saveState(state);
+      await persistState(state);
       return structuredClone(menus[0]);
     },
     async act(input:V3bAction){
-      const state = await getState();
+      const state = await loadState();
       if(input.action==="assignPlanSource"){
         const v2=await v2Repository.dashboard("trainer");if(v2.role!=="trainer"||!v2.trainees.some((trainee)=>trainee.id===input.traineeId))throw new Error("Trainee is not assigned to this trainer");
         const current=state.planAssignments.find((item)=>item.traineeId===input.traineeId);if(current){current.source=input.source;current.assignedAt=new Date().toISOString();}else state.planAssignments.push({traineeId:input.traineeId,source:input.source,assignedBy:"trainer_maya",assignedAt:new Date().toISOString()});
@@ -134,9 +140,9 @@ export function createV3bRepository(provider:ExerciseGenerationProvider){
         if(assignment){assignment.level=input.experienceLevel;assignment.assignedAt=new Date().toISOString();}
         else state.experienceAssignments.push({traineeId:input.traineeId,level:input.experienceLevel,assignedBy:"trainer_maya",assignedAt:new Date().toISOString()});
       }
-      return saveState(state);
+      return persistState(state);
     },
-    async snapshot(){return getState();},
+    async snapshot(){return loadState();},
   };
 }
 
