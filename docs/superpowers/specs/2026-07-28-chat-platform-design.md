@@ -109,7 +109,7 @@ Wired additively (no rewrites) into:
 
 ## Explicitly out of scope
 
-- Notification (broadcast + badge) — separate spec, next.
+- Notification (broadcast + badge) — separate spec, next. It will also use Ably for push delivery (same account/API key, a `notifications:<userId>` channel per recipient instead of a per-pair chat channel), so the app has one pub/sub provider total rather than picking a second one later.
 - Message editing/deletion, attachments, typing indicators, read receipts beyond the single green/grey room state — none requested by the PRD.
 - Pagination beyond the last 50 messages per thread.
 
