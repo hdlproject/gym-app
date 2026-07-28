@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validPartners } from "../lib/chat/roster.ts";
 import { chatActionSchema } from "../lib/chat/validation.ts";
+import { channelNameFor, capabilityFor } from "../lib/chat/ably.ts";
 
 const manager = { id: "manager_demo", name: "Manager" };
 const roster = {
@@ -49,4 +50,15 @@ test("sendMessage and markRead both require a partnerId", () => {
 
 test("unknown action is rejected", () => {
   assert.equal(chatActionSchema.safeParse({ action: "deleteMessage", partnerId: "trainer_maya" }).success, false);
+});
+
+test("channelNameFor is symmetric regardless of argument order", () => {
+  assert.equal(channelNameFor("trainer_maya", "member_demo"), channelNameFor("member_demo", "trainer_maya"));
+  assert.equal(channelNameFor("a", "b"), "chat:a:b");
+});
+
+test("capabilityFor grants subscribe-only access scoped to the caller's own channels", () => {
+  const capability = capabilityFor("member_demo", ["trainer_maya", "manager_demo"]);
+  assert.deepEqual(Object.keys(capability).toSorted(), [channelNameFor("member_demo", "manager_demo"), channelNameFor("member_demo", "trainer_maya")].toSorted());
+  assert.deepEqual(capability[channelNameFor("member_demo", "trainer_maya")], ["subscribe"]);
 });
