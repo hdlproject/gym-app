@@ -11,6 +11,7 @@ import type { ExerciseMenu } from "@/lib/v3b/domain";
 import type { ManagerStoreData, PortalStoreData } from "@/lib/store/domain";
 import { StoreCatalog, StoreInventoryPanel, PurchaseSuggestions } from "@/components/store";
 import { regularSuggestions } from "@/lib/store/suggestions";
+import { useChatRoster, ChatFloatingBox, ChatListPage } from "@/components/chat";
 
 type ManagerData = { role:"manager"; registrations:RegistrationReview[]; allocationRequests:AllocationRequest[]; trainers:TrainerOption[]; summary:{pendingTrainers:number;pendingTrainees:number;unallocatedTrainees:number;newAllocations:number;changeRequests:number} };
 type TrainerData = { role:"trainer"; trainer:TrainerOption; sessions:PortalSession[]; trainees:PortalTrainee[]; availability:AvailabilityDay[]; activeCheckIn:ActiveCheckIn|null };
@@ -19,8 +20,8 @@ type StaffData = ManagerData | TrainerData;
 type StaffRole = "manager" | "trainer";
 type AllocationFilter = "all" | "new" | "change";
 
-const managerNav = [["home","⌂","Overview"],["registrations","◎","Registrations"],["allocations","⇄","Trainer allocation"],["inventory","▣","Inventory"]] as const;
-const trainerNav = [["home","⌂","Today"],["schedule","◷","Schedule & availability"],["trainees","◉","Trainees"],["store","▣","Store"]] as const;
+const managerNav = [["home","⌂","Overview"],["registrations","◎","Registrations"],["allocations","⇄","Trainer allocation"],["inventory","▣","Inventory"],["chat","💬","Chat"]] as const;
+const trainerNav = [["home","⌂","Today"],["schedule","◷","Schedule & availability"],["trainees","◉","Trainees"],["store","▣","Store"],["chat","💬","Chat"]] as const;
 
 export function StaffPortal({role}:{role:StaffRole}) {
   const [data,setData] = useState<StaffData|null>(null);
@@ -35,6 +36,7 @@ export function StaffPortal({role}:{role:StaffRole}) {
   const [trainerPlans,setTrainerPlans] = useState<TrainerPlanData|null>(null);
   const [loggingOut,setLoggingOut] = useState(false);
   const [storeData,setStoreData] = useState<ManagerStoreData|PortalStoreData|null>(null);
+  const { dashboard: chatDashboard, refresh: refreshChat } = useChatRoster();
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/v2/dashboard");
@@ -83,11 +85,12 @@ export function StaffPortal({role}:{role:StaffRole}) {
   return <div className={`staff-shell ${loggingOut?"logging-out":""}`}>
     <aside className="staff-sidebar"><Link className="brand" href="/"><span>F</span><strong>FORM</strong></Link><div className="portal-label">{role.toUpperCase()} PORTAL</div><nav>{nav.map(([id,icon,label])=><button key={id} className={view===id?"active":""} onClick={()=>{setView(id);if(id==="allocations")setAllocationFilter("all");setSelectedTrainee(null);}}><i>{icon}</i><span>{label}</span></button>)}</nav><div className="staff-profile"><span className="avatar">{identity.initials}</span><div><strong>{identity.name}</strong><small>{identity.label}</small></div></div></aside>
     <main className="staff-main"><header className="staff-topbar"><div><span className="mobile-portal">FORM · {role.toUpperCase()}</span></div><div className="top-actions"><span className="session-pill">{role}</span><button className="outline-button" disabled={loggingOut} onClick={()=>void logout()}>{loggingOut?"Logging out…":"Logout"}</button></div></header>
-      {!data ? <div className="portal-loading">Loading portal…</div> : role === "manager" && data.role === "manager" ? <ManagerViews data={data} view={view} onViewChange={setView} allocationFilter={allocationFilter} setAllocationFilter={setAllocationFilter} busy={busy} choices={trainerChoices} setChoices={setTrainerChoices} act={act} storeData={storeData as ManagerStoreData|null}/> : data.role === "trainer" ? <TrainerViews data={data} view={view} onViewChange={setView} availability={availability} setAvailability={setAvailability} setSelectedSession={setSelectedSession} selectedTrainee={selectedTrainee} setSelectedTrainee={setSelectedTrainee} act={act} storeData={storeData as PortalStoreData|null} busy={busy}/> : null}
+      {!data ? <div className="portal-loading">Loading portal…</div> : view === "chat" ? <PortalPage eyebrow="MESSAGES" title="Chat" description="Chat with your trainer and the gym manager."><ChatListPage dashboard={chatDashboard} refresh={refreshChat}/></PortalPage> : role === "manager" && data.role === "manager" ? <ManagerViews data={data} view={view} onViewChange={setView} allocationFilter={allocationFilter} setAllocationFilter={setAllocationFilter} busy={busy} choices={trainerChoices} setChoices={setTrainerChoices} act={act} storeData={storeData as ManagerStoreData|null}/> : data.role === "trainer" ? <TrainerViews data={data} view={view} onViewChange={setView} availability={availability} setAvailability={setAvailability} setSelectedSession={setSelectedSession} selectedTrainee={selectedTrainee} setSelectedTrainee={setSelectedTrainee} act={act} storeData={storeData as PortalStoreData|null} busy={busy}/> : null}
     </main>
     <nav className="staff-mobile-nav" aria-label={`${role} mobile navigation`}>{nav.map(([id,icon,label])=><button key={id} className={view===id?"active":""} onClick={()=>{setView(id);if(id==="allocations")setAllocationFilter("all");setSelectedTrainee(null);}}><span>{icon}</span>{label}</button>)}</nav>
     {selectedSession&&<SessionModal session={selectedSession} menu={trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.title===selectedSession.menuTitle)??trainerPlans?.menus.find((menu)=>menu.traineeId===selectedSession.traineeId&&menu.selectedMenuTitle===selectedSession.menuTitle)??null} onClose={()=>setSelectedSession(null)}/>} 
     {toast&&<div className="toast show"><span>✓</span><p><strong>{toast}</strong><small>The portal has been updated.</small></p></div>}
+    <ChatFloatingBox dashboard={chatDashboard} refresh={refreshChat}/>
   </div>;
 }
 
