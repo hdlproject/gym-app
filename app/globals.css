@@ -181,8 +181,8 @@ input,select,.modal input,.modal select,.modal-textarea,.generator-request input
 
 .store-qty-stepper,.store-stock-control{display:flex;align-items:center;gap:10px}
 .store-qty-stepper button,.store-stock-control button{width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:none;font-size:14px;font-weight:700}
-.store-qty-stepper button:first-child,.store-stock-control button:first-child{border-color:rgba(255,90,71,.45);color:#ff8d80}
-.store-qty-stepper button:last-child,.store-stock-control button:last-child{border-color:rgba(212,255,63,.45);color:#d4ff3f}
+.store-qty-stepper button:first-of-type,.store-stock-control button:first-of-type{border-color:rgba(255,90,71,.45);color:#ff8d80}
+.store-qty-stepper button:last-of-type,.store-stock-control button:last-of-type{border-color:rgba(212,255,63,.45);color:#d4ff3f}
 .store-stock-control{justify-content:space-between}
 .store-suggestions{padding:16px;margin-top:20px;border-color:rgba(212,255,63,.35)}
 .store-suggestions-cta{border:0;background:var(--coral);color:#0a0b0d;border-radius:20px;padding:7px 14px;font-size:10px;font-weight:800;white-space:nowrap}
