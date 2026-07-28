@@ -28,6 +28,11 @@ export const v2Repository = {
     return { role, trainee, sessions: state.sessions.filter((item) => item.traineeId === trainee.id), trainerSessions: state.sessions.filter((item)=>item.trainerId===trainee.trainerId), trainerAvailability: state.availability, activeCheckIn: state.activeCheckIn, checkInHistory:state.checkInHistory.filter((item)=>item.traineeId===trainee.id), pendingRequest: state.allocationRequests.find((item) => item.traineeId === trainee.id && item.status === "pending") ?? null };
   },
 
+  async roster() {
+    const state = await getState();
+    return { trainers: state.trainers, trainees: state.trainees };
+  },
+
   async act(input: V2Action) {
     const state = await getState();
     if (input.action === "reviewRegistration") {
