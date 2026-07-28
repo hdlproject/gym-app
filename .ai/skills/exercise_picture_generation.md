@@ -18,11 +18,25 @@ The picture should not look like a normal fitness photo. The visual focus must b
 - Square image, 1:1 ratio.
 - Realistic 3D / medical fitness illustration.
 - Plain warm beige studio background.
+- Background should be consistent across every asset: flat or very softly lit beige, minimal gradient only, no visible gym room, floor texture, scenery, props, or dramatic lighting.
 - One athlete only.
 - Dark workout clothing.
 - Dark / black gym equipment.
 - No text, watermark, labels, UI, extra people, or decorative objects.
 - Full body and relevant equipment should be visible with enough padding.
+
+## Accuracy Rules
+
+- Prioritize correct exercise form over dramatic pose.
+- Show the exercise at the most recognizable point of the movement.
+- Equipment must match the exercise exactly. Do not replace a barbell with dumbbells, cable rope with straight bar, treadmill with outdoor hill, or sled with another machine.
+- Keep the athlete fully visible unless the exercise is naturally floor-based and long horizontally.
+- Avoid impossible joint angles, floating equipment, missing hands/feet, duplicated limbs, or asymmetrical equipment.
+- For unilateral exercises, make the braced limb, working limb, and equipment position clear.
+- For cable exercises, show a clear cable line from machine pulley to handle and the correct pull direction.
+- For floor exercises, show enough ground contact to make the body position understandable.
+- Muscle colors must follow the requested primary, secondary, and stabilizer muscles. Do not color unrelated muscles only because they are visually prominent.
+- If the prompt conflicts with visual clarity, choose the clearer exercise-identifying pose while keeping the same muscle stress mapping.
 
 ## Body and Skin Rendering
 
@@ -48,20 +62,15 @@ Create a square <exercise name> exercise asset for a gym app, realistic 3D medic
 A single athletic adult <describe exact exercise position and equipment>, full body and equipment visible.
 Skin/body must be desaturated grey anatomical rendering; dark workout clothing and black/dark equipment.
 Muscle stress overlay only: deep red highest stress on <primary muscles>, orange moderate stress on <secondary muscles>, yellow/gold lighter stabilizer stress on <stabilizers>.
+Exercise form and equipment must be anatomically accurate and instantly recognizable; no impossible joints, missing hands/feet, floating equipment, duplicated limbs, or wrong equipment.
+Background must stay consistent with the asset set: plain warm beige studio backdrop, no gym room, scenery, floor texture, decorative props, or dramatic lighting.
 No text, no watermark, no extra people, no UI elements, square 1:1, generous padding.
 ```
 
-## Current Exercise Assets
+## Asset Workflow
 
-- Goblet Squat: `/exercises/goblet-squat.png`
-- Barbell Back Squat: `/exercises/barbell-squat.png`
-- Romanian Deadlift: `/exercises/romanian-deadlift.png`
-- Lat Pulldown: `/exercises/lat-pulldown.png`
-- Dumbbell Bench Press: `/exercises/dumbbell-bench-press.png`
-- Seated Cable Row: `/exercises/seated-cable-row.png`
-- Sled Push: `/exercises/sled-push.png`
-- Incline Treadmill Walk: `/exercises/incline-walk.png`
-- Stationary Bike Intervals: `/exercises/stationary-bike-intervals.png`
-- Medicine Ball Rotational Throw: `/exercises/medicine-ball-rotational-throw.png`
-- Cable Rotation: `/exercises/cable-rotation.png`
-- Full Body Mobility Flow: `/exercises/full-body-mobility-flow.png`
+- Store generated app assets in `public/exercises`.
+- Use kebab-case filenames that match the catalog image path, for example `/exercises/barbell-squat.png`.
+- Keep the exact exercise catalog outside this skill. The current exercise list should come from the app data, such as `lib/v3b/catalog.ts`, not from hardcoded prompts in this document.
+- When adding a new exercise to the catalog, create one matching image using the prompt template above and save it before exposing the exercise in UI.
+- Do not overwrite existing exercise assets unless the user explicitly asks to regenerate or replace them.
