@@ -46,16 +46,13 @@ export function ChatFloatingBox({ dashboard, refresh }: { dashboard: ChatDashboa
     <div className="chat-floating">
       {!open && (
         <button className="chat-pill" onClick={() => setOpen(true)} aria-label="Open chat">
-          💬{unreadCount > 0 && <span className="chat-pill-badge">{unreadCount}</span>}
+          <span className="chat-pill-icon">💬</span><span className="chat-pill-label">Chat</span>{unreadCount > 0 && <span className="chat-pill-badge">{unreadCount}</span>}
         </button>
       )}
       {open && (
         <div className="chat-box">
-          {activePartner ? (
-            <ChatThread partner={activePartner} onBack={() => setActivePartnerId(null)} onSent={refresh} onClose={() => setOpen(false)} />
-          ) : (
-            <ChatRoomList partners={dashboard.partners} onSelect={setActivePartnerId} onClose={() => setOpen(false)} />
-          )}
+          <ChatRoomList partners={dashboard.partners} activeId={activePartnerId} onSelect={setActivePartnerId} onClose={() => setOpen(false)} />
+          {activePartner ? <ChatThread partner={activePartner} onSent={refresh} /> : <ChatEmptyPane />}
         </div>
       )}
     </div>
@@ -68,32 +65,48 @@ export function ChatListPage({ dashboard, refresh }: { dashboard: ChatDashboard 
   const activePartner = dashboard.partners.find((partner) => partner.id === activePartnerId) ?? null;
   return (
     <div className="chat-list-page">
-      {activePartner ? (
-        <ChatThread partner={activePartner} onBack={() => setActivePartnerId(null)} onSent={refresh} />
-      ) : (
-        <ChatRoomList partners={dashboard.partners} onSelect={setActivePartnerId} />
-      )}
+      <ChatRoomList partners={dashboard.partners} activeId={activePartnerId} onSelect={setActivePartnerId} heading={`Chat (${dashboard.partners.length})`} />
+      {activePartner ? <ChatThread partner={activePartner} onSent={refresh} /> : <ChatEmptyPane />}
     </div>
   );
 }
 
-function ChatRoomList({ partners, onSelect, onClose }: { partners: ChatRoom[]; onSelect: (id: string) => void; onClose?: () => void }) {
+function ChatEmptyPane() {
+  return (
+    <div className="chat-empty-pane">
+      <span className="chat-empty-icon">💬</span>
+      <h3>Start a conversation</h3>
+      <p>Pick a name from the list to start chatting.</p>
+    </div>
+  );
+}
+
+function ChatRoomList({ partners, activeId, onSelect, onClose, heading }: { partners: ChatRoom[]; activeId?: string | null; onSelect: (id: string) => void; onClose?: () => void; heading?: string }) {
   return (
     <div className="chat-room-list">
-      <div className="chat-box-head"><strong>Chats</strong>{onClose && <button onClick={onClose} aria-label="Close chat">×</button>}</div>
-      {partners.map((partner) => (
-        <button key={partner.id} className={`chat-room-row ${partner.unread ? "unread" : ""}`} onClick={() => onSelect(partner.id)}>
-          <span className="chat-room-avatar">{initials(partner.name)}</span>
-          <div><strong>{partner.name}</strong><small>{partner.lastMessage ?? "No messages yet"}</small></div>
-          <time>{partner.lastMessageAt ? relative(partner.lastMessageAt) : ""}</time>
-        </button>
-      ))}
-      {!partners.length && <p className="chat-empty">No chat partners yet.</p>}
+      <div className="chat-box-head"><strong>{heading ?? "Chats"}</strong>{onClose && <button onClick={onClose} aria-label="Close chat">×</button>}</div>
+      <div className="chat-room-rows">
+        {partners.map((partner) => (
+          <button key={partner.id} className={`chat-room-row ${partner.unread ? "unread" : ""} ${partner.id === activeId ? "active" : ""}`} onClick={() => onSelect(partner.id)}>
+            <span className={`chat-room-avatar role-${partner.role}`}>{initials(partner.name)}</span>
+            <div>
+              <strong>{partner.name}</strong>
+              <span className={`chat-room-role role-${partner.role}`}>{partner.role}</span>
+              <small>{partner.lastMessage ?? "No messages yet"}</small>
+            </div>
+            <div className="chat-room-meta">
+              <time>{partner.lastMessageAt ? relative(partner.lastMessageAt) : ""}</time>
+              {partner.unread && <i className="chat-room-dot" />}
+            </div>
+          </button>
+        ))}
+        {!partners.length && <p className="chat-empty">No chat partners yet.</p>}
+      </div>
     </div>
   );
 }
 
-function ChatThread({ partner, onBack, onSent, onClose }: { partner: ChatRoom; onBack: () => void; onSent: () => void; onClose?: () => void }) {
+function ChatThread({ partner, onSent }: { partner: ChatRoom; onSent: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -117,7 +130,7 @@ function ChatThread({ partner, onBack, onSent, onClose }: { partner: ChatRoom; o
 
   return (
     <div className="chat-thread">
-      <div className="chat-box-head"><button onClick={onBack} aria-label="Back to chat list">←</button><strong>{partner.name}</strong>{onClose && <button onClick={onClose} aria-label="Close chat">×</button>}</div>
+      <div className="chat-box-head"><span className={`chat-room-avatar role-${partner.role}`}>{initials(partner.name)}</span><strong>{partner.name}</strong></div>
       <div className="chat-messages">
         {messages.map((message) => <div key={message.id} className={`chat-message ${message.senderId === partner.id ? "from-partner" : "from-me"}`}>{message.body}</div>)}
         {!messages.length && <p className="chat-empty">No messages yet. Say hello.</p>}
