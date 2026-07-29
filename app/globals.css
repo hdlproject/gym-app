@@ -228,3 +228,23 @@ input,select,.modal input,.modal select,.modal-textarea,.generator-request input
 .chat-compose input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink)}
 .chat-compose button{border:0;border-radius:10px;padding:8px 14px;background:var(--coral);color:#0a0b0d;font-weight:700}
 .chat-empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.notification-badge{position:relative}
+.icon-button i{background:#52a66e}
+.notification-dropdown{position:absolute;right:0;top:48px;width:300px;max-height:360px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:30}
+.notification-dropdown-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.notification-dropdown-head strong{flex:1}
+.notification-dropdown-head button{border:0;background:none;color:var(--ink);font-size:16px}
+.notification-item{padding:12px 14px;border-bottom:1px solid var(--line)}
+.notification-item p{margin:0;font-size:13px}
+.notification-item time{color:var(--muted);font-size:11px}
+.notification-item.unread p{color:var(--coral);font-weight:700}
+.notification-compose-page{max-width:640px;display:grid;gap:24px}
+.notification-compose{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:20px;display:grid;gap:14px}
+.notification-compose textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;background:var(--paper);color:var(--ink);resize:vertical}
+.audience-picker{display:flex;gap:8px}
+.audience-picker button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 14px;font-size:12px;font-weight:700}
+.audience-picker button.active{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral)}
+.notification-history{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:20px;display:grid;gap:10px}
+.notification-history-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.notification-history-row p{margin:0;font-size:13px}
+.audience-tag{background:#deede3;color:#35714e;padding:3px 7px;border-radius:10px;font-size:9px;text-transform:uppercase}
