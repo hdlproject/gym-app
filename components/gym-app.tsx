@@ -14,6 +14,7 @@ import type { PortalStoreData } from "@/lib/store/domain";
 import { StoreCatalog, PurchaseSuggestions, WorkoutGearTip } from "@/components/store";
 import { regularSuggestions, specificSuggestions } from "@/lib/store/suggestions";
 import { useChatRoster, ChatFloatingBox, ChatListPage } from "@/components/chat";
+import { useNotificationBadge, NotificationBadge } from "@/components/notifications";
 
 type View = "home" | "plan" | "schedule" | "progress" | "store" | "chat";
 type Modal = "onboarding" | "membership" | "trainer" | "checkin" | "trainerRequest" | null;
@@ -52,6 +53,7 @@ export function GymApp() {
   const [storeData,setStoreData] = useState<PortalStoreData|null>(null);
   const [storeBusy,setStoreBusy] = useState<string|null>(null);
   const { dashboard: chatDashboard, refresh: refreshChat } = useChatRoster();
+  const { dashboard: notificationDashboard, refresh: refreshNotifications } = useNotificationBadge();
 
   useEffect(() => {
     fetch("/api/dashboard").then((r) => r.ok ? r.json() : Promise.reject()).then(setDashboard).catch(() => undefined);
@@ -156,7 +158,7 @@ export function GymApp() {
     </aside>
 
     <main>
-      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><button className="icon-button" onClick={() => notify("You’re all caught up", "No new notifications right now.")} aria-label="Notifications">♢<i /></button><button className="outline-button" onClick={() => {setChangingMembership(false);setModal("membership");}}>Membership <span>{membership?"Active":"None"}</span></button><button className="outline-button" disabled={loggingOut} onClick={()=>void logout()}>{loggingOut?"Logging out…":"Logout"}</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
+      <header className="topbar"><button className="mobile-brand brand" onClick={() => navigate("home")}><span>F</span><strong>FORM</strong></button><div className="top-actions"><span className="session-pill">Trainee</span><NotificationBadge dashboard={notificationDashboard} refresh={refreshNotifications} /><button className="outline-button" onClick={() => {setChangingMembership(false);setModal("membership");}}>Membership <span>{membership?"Active":"None"}</span></button><button className="outline-button" disabled={loggingOut} onClick={()=>void logout()}>{loggingOut?"Logging out…":"Logout"}</button><button className="avatar mobile-avatar" onClick={() => setModal("onboarding")}>{initials(dashboard.member.name)}</button></div></header>
 
       {view === "home" && <section className="view active">
         <div className="page-heading home-heading"><div><p className="eyebrow">TRAINEE HOME</p><h1>Your progress at a glance, {firstName}.</h1><p>A concise summary of your current training progress.</p></div></div>
