@@ -22,8 +22,8 @@ type StaffData = ManagerData | TrainerData;
 type StaffRole = "manager" | "trainer";
 type AllocationFilter = "all" | "new" | "change";
 
-const managerNav = [["home","⌂","Overview"],["registrations","◎","Registrations"],["allocations","⇄","Trainer allocation"],["inventory","▣","Inventory"],["chat","💬","Chat"],["notifications","🔔","Notifications"]] as const;
-const trainerNav = [["home","⌂","Today"],["schedule","◷","Schedule & availability"],["trainees","◉","Trainees"],["store","▣","Store"],["chat","💬","Chat"]] as const;
+const managerNav = [["home","⌂","Overview"],["registrations","◎","Registrations"],["allocations","⇄","Trainer allocation"],["inventory","▣","Inventory"],["chat","✉","Chat"],["notifications","◈","Notifications"]] as const;
+const trainerNav = [["home","⌂","Today"],["schedule","◷","Schedule & availability"],["trainees","◉","Trainees"],["store","▣","Store"],["chat","✉","Chat"]] as const;
 
 export function StaffPortal({role}:{role:StaffRole}) {
   const [data,setData] = useState<StaffData|null>(null);

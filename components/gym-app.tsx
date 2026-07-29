@@ -27,7 +27,7 @@ type MembershipSelection = { plan:MembershipPlan; billing?:BillingCycle };
 const navItems: { id: View; icon: string; label: string }[] = [
   { id: "home", icon: "⌂", label: "Home" }, { id: "plan", icon: "◫", label: "My plan" },
   { id: "schedule", icon: "◷", label: "Schedule" }, { id: "progress", icon: "↗", label: "Progress" },
-  { id: "store", icon: "▣", label: "Store" }, { id: "chat", icon: "💬", label: "Chat" },
+  { id: "store", icon: "▣", label: "Store" }, { id: "chat", icon: "✉", label: "Chat" },
 ];
 
 export function GymApp() {
