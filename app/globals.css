@@ -225,9 +225,9 @@ input,select,.modal input,.modal select,.modal-textarea,.generator-request input
 .chat-room-row:hover{background:var(--sage)}
 .chat-room-row.active{background:var(--sage);box-shadow:inset 3px 0 0 0 var(--coral)}
 .chat-room-row.active strong{color:var(--coral)}
-.chat-room-row.role-bot{background:#171b12;border-left:3px solid var(--coral);padding-left:11px;border-bottom:1px solid var(--line)}
+.chat-room-row.role-bot{background:#171b12;border-left:3px solid var(--muted);padding-left:11px;border-bottom:1px solid var(--line)}
 .chat-room-row.role-bot:hover{background:#1c2216}
-.chat-room-row.role-bot.active{background:#2a3319;box-shadow:inset -3px 0 0 0 var(--coral)}
+.chat-room-row.role-bot.active{background:#2a3319;border-left-color:var(--coral)}
 .chat-room-avatar{width:36px;height:36px;border-radius:50%;font-weight:800;display:grid;place-items:center;font-size:12px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
 .chat-room-avatar.role-manager{background:#ff5a471f;color:var(--amber);border-color:#ff5a474d}
 .chat-room-avatar.role-trainer{background:#ffc24b1f;color:#ffc24b;border-color:#ffc24b4d}
