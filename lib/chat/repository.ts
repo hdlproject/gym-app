@@ -62,6 +62,7 @@ export const chatRepository = {
         unread,
       };
     }));
+    rooms.sort((a, b) => (b.lastMessageAt ? Date.parse(b.lastMessageAt) : -1) - (a.lastMessageAt ? Date.parse(a.lastMessageAt) : -1));
     return { role: session.role, userId: session.userId, partners: rooms };
   },
 
