@@ -1,7 +1,8 @@
 import { database } from "../data/database";
 import type { AppSession } from "../auth/session";
 import { v2Repository } from "../v2/repository";
-import { validPartners } from "./roster";
+import { botRepository } from "../bot/repository";
+import { BOT_PARTNER, validPartners } from "./roster";
 import { channelNameFor, publishChatMessage } from "./ably";
 import type { ChatAction } from "./validation";
 import type { ChatDashboard, ChatMessage, ChatPartner } from "./domain";
@@ -91,6 +92,15 @@ export const chatRepository = {
       `;
       const message = rowToMessage(row);
       await publishChatMessage(channelNameFor(session.userId, partner.id), message);
+      if (partner.id === BOT_PARTNER.id) {
+        const replyBody = await botRepository.respond(input.body);
+        const [botRow] = await sql`
+          INSERT INTO chat_messages (id, sender_id, sender_role, recipient_id, recipient_role, body)
+          VALUES (${crypto.randomUUID()}, ${BOT_PARTNER.id}, 'bot', ${session.userId}, ${session.role}, ${replyBody})
+          RETURNING *
+        `;
+        await publishChatMessage(channelNameFor(session.userId, partner.id), rowToMessage(botRow));
+      }
       return message;
     }
 

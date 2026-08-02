@@ -18,22 +18,22 @@ const roster = {
 
 test("manager can chat every trainer and every trainee", () => {
   const partners = validPartners({ userId: "manager_demo", role: "manager" }, roster, manager);
-  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["member_demo", "member_new", "trainer_bima", "trainer_maya"]);
+  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["bot_assistant", "member_demo", "member_new", "trainer_bima", "trainer_maya"]);
 });
 
 test("trainer can chat all trainers (not self), only their own trainees, and the manager", () => {
   const partners = validPartners({ userId: "trainer_maya", role: "trainer" }, roster, manager);
-  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["manager_demo", "member_demo", "trainer_bima"]);
+  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["bot_assistant", "manager_demo", "member_demo", "trainer_bima"]);
 });
 
 test("trainee can chat their assigned trainer and the manager", () => {
   const partners = validPartners({ userId: "member_demo", role: "trainee" }, roster, manager);
-  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["manager_demo", "trainer_maya"]);
+  assert.deepEqual(partners.map((p) => p.id).toSorted(), ["bot_assistant", "manager_demo", "trainer_maya"]);
 });
 
 test("trainee with no assigned trainer yet can only chat the manager", () => {
   const partners = validPartners({ userId: "member_new", role: "trainee" }, roster, manager);
-  assert.deepEqual(partners.map((p) => p.id), ["manager_demo"]);
+  assert.deepEqual(partners.map((p) => p.id), ["bot_assistant", "manager_demo"]);
 });
 
 test("sendMessage requires a non-empty body within 2000 chars", () => {

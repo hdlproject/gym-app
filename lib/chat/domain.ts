@@ -1,4 +1,4 @@
-export type ChatRole = "manager" | "trainer" | "trainee";
+export type ChatRole = "manager" | "trainer" | "trainee" | "bot";
 
 export type ChatPartner = {
   id: string;
