@@ -81,25 +81,32 @@ function ChatEmptyPane() {
   );
 }
 
+function ChatRoomRow({ partner, activeId, onSelect }: { partner: ChatRoom; activeId?: string | null; onSelect: (id: string) => void }) {
+  return (
+    <button className={`chat-room-row role-${partner.role} ${partner.unread ? "unread" : ""} ${partner.id === activeId ? "active" : ""}`} onClick={() => onSelect(partner.id)}>
+      <span className={`chat-room-avatar role-${partner.role}`}>{initials(partner.name)}</span>
+      <div>
+        <strong>{partner.name}</strong>
+        <span className={`chat-room-role role-${partner.role}`}>{partner.role}</span>
+        <small>{partner.lastMessage ?? "No messages yet"}</small>
+      </div>
+      <div className="chat-room-meta">
+        <time>{partner.lastMessageAt ? relative(partner.lastMessageAt) : ""}</time>
+        {partner.unread && <i className="chat-room-dot" />}
+      </div>
+    </button>
+  );
+}
+
 function ChatRoomList({ partners, activeId, onSelect, onClose, heading }: { partners: ChatRoom[]; activeId?: string | null; onSelect: (id: string) => void; onClose?: () => void; heading?: string }) {
+  const pinned = partners.filter((partner) => partner.role === "bot");
+  const rest = partners.filter((partner) => partner.role !== "bot");
   return (
     <div className="chat-room-list">
       <div className="chat-box-head"><strong>{heading ?? "Chats"}</strong>{onClose && <button onClick={onClose} aria-label="Close chat">×</button>}</div>
+      {pinned.map((partner) => <ChatRoomRow key={partner.id} partner={partner} activeId={activeId} onSelect={onSelect} />)}
       <div className="chat-room-rows">
-        {partners.map((partner) => (
-          <button key={partner.id} className={`chat-room-row ${partner.unread ? "unread" : ""} ${partner.id === activeId ? "active" : ""}`} onClick={() => onSelect(partner.id)}>
-            <span className={`chat-room-avatar role-${partner.role}`}>{initials(partner.name)}</span>
-            <div>
-              <strong>{partner.name}</strong>
-              <span className={`chat-room-role role-${partner.role}`}>{partner.role}</span>
-              <small>{partner.lastMessage ?? "No messages yet"}</small>
-            </div>
-            <div className="chat-room-meta">
-              <time>{partner.lastMessageAt ? relative(partner.lastMessageAt) : ""}</time>
-              {partner.unread && <i className="chat-room-dot" />}
-            </div>
-          </button>
-        ))}
+        {rest.map((partner) => <ChatRoomRow key={partner.id} partner={partner} activeId={activeId} onSelect={onSelect} />)}
         {!partners.length && <p className="chat-empty">No chat partners yet.</p>}
       </div>
     </div>
@@ -110,9 +117,15 @@ function ChatThread({ partner, onSent }: { partner: ChatRoom; onSent: () => void
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const [waitingReply, setWaitingReply] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages, waitingReply]);
 
   const loadThread = useCallback(() => {
-    fetch(`/api/chat/thread?partnerId=${encodeURIComponent(partner.id)}`).then((r) => (r.ok ? r.json() : [])).then(setMessages).catch(() => undefined);
+    return fetch(`/api/chat/thread?partnerId=${encodeURIComponent(partner.id)}`).then((r) => (r.ok ? r.json() : [])).then(setMessages).catch(() => undefined);
   }, [partner.id]);
 
   useEffect(() => {
@@ -121,22 +134,28 @@ function ChatThread({ partner, onSent }: { partner: ChatRoom; onSent: () => void
   }, [partner.id, loadThread, onSent]);
 
   const send = async () => {
-    if (!body.trim()) return;
+    const text = body.trim();
+    if (!text) return;
+    setBody("");
     setBusy(true);
-    const response = await fetch("/api/chat/actions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "sendMessage", partnerId: partner.id, body }) });
+    setMessages((prev) => [...prev, { id: `pending-${Date.now()}`, senderId: "__me__", senderRole: partner.role, recipientId: partner.id, recipientRole: partner.role, body: text, createdAt: new Date().toISOString() }]);
+    if (partner.role === "bot") setWaitingReply(true);
+    const response = await fetch("/api/chat/actions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "sendMessage", partnerId: partner.id, body: text }) });
     setBusy(false);
-    if (response.ok) { setBody(""); loadThread(); onSent(); }
+    setWaitingReply(false);
+    if (response.ok) { await loadThread(); onSent(); }
   };
 
   return (
     <div className="chat-thread">
       <div className="chat-box-head"><span className={`chat-room-avatar role-${partner.role}`}>{initials(partner.name)}</span><strong>{partner.name}</strong></div>
-      <div className="chat-messages">
+      <div className="chat-messages" ref={scrollRef}>
         {messages.map((message) => <div key={message.id} className={`chat-message ${message.senderId === partner.id ? "from-partner" : "from-me"}`}>{message.body}</div>)}
-        {!messages.length && <p className="chat-empty">No messages yet. Say hello.</p>}
+        {waitingReply && <div className="chat-message from-partner chat-typing"><i /><i /><i /></div>}
+        {!messages.length && !waitingReply && <p className="chat-empty">No messages yet. Say hello.</p>}
       </div>
       <div className="chat-compose">
-        <input value={body} onChange={(event) => setBody(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void send(); }} placeholder="Type a message…" maxLength={2000} />
+        <textarea rows={1} value={body} onChange={(event) => setBody(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder="Type a message…" maxLength={2000} />
         <button disabled={busy || !body.trim()} onClick={() => void send()}>Send</button>
       </div>
     </div>
