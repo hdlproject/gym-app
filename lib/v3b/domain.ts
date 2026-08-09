@@ -13,6 +13,8 @@ export interface ExerciseCatalogItem {
   purposes: Goal[];
   minExperience: ExperienceLevel;
   defaultRestSeconds: number;
+  muscles?: string[];
+  howTo?: string;
 }
 
 export interface LoadPrescription {

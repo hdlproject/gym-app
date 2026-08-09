@@ -6,7 +6,7 @@ const FALLBACK_REPLY = "I'm not sure about that one — ask your trainer!";
 
 type ToolName = "exerciseLookup" | "productSearch";
 const TOOLS: { name: ToolName; description: string; run: (query: string) => Promise<unknown> | unknown }[] = [
-  { name: "exerciseLookup", description: "Look up gym exercises by name; returns equipment, purpose, and minimum experience level.", run: exerciseLookup },
+  { name: "exerciseLookup", description: "Look up gym exercises by name; returns equipment, purpose, minimum experience level, muscles worked, and step-by-step how-to instructions.", run: exerciseLookup },
   { name: "productSearch", description: "Search store products (supplements/equipment) by name; returns live price and stock.", run: productSearch },
 ];
 

@@ -6,7 +6,7 @@ export function exerciseLookup(query: string) {
   return exerciseCatalog
     .filter((item) => item.name.toLowerCase().includes(q) || item.id.includes(q))
     .slice(0, 5)
-    .map((item) => ({ name: item.name, equipment: item.equipmentId, purposes: item.purposes, minExperience: item.minExperience }));
+    .map((item) => ({ name: item.name, equipment: item.equipmentId, purposes: item.purposes, minExperience: item.minExperience, muscles: item.muscles, howTo: item.howTo }));
 }
 
 export async function productSearch(query: string) {
